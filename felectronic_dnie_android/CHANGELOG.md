@@ -18,12 +18,27 @@
   so apps stop warning about it and keep building once Flutter refuses
   plugins that apply it. Apps with built-in Kotlin on or off both build.
 
+- `verifyPin` presents the PIN to the card. It used to read the certificate,
+  which needs only the CAN, and accept any PIN.
+
 ### Added
 
 - `signCades`, the three-phase CAdES signature `sign` used to make.
 
 ### Fixed
 
+- Release builds could not read a DNIe at all. R8 removed the key store and
+  signature classes, which jmulticard names only in strings. The plugin now
+  ships the rule that keeps them, so apps have nothing to add.
+- Error codes were class names, which R8 renames, so release builds turned
+  every error into `DnieUnknownError`. They are now spelled out.
+- Card traffic is no longer written to logcat.
+- Each operation answers once. A scan interrupted by a new one, by the activity
+  closing, or by NFC failing to start could answer twice or never.
+- The three second command timeout is kept. It was set before jmulticard
+  reopened the connection, which reset it.
+- `kotlin-stdlib` matches the Kotlin compiler, 2.4.20. The older one broke
+  coroutine cancellation in debug builds.
 - The on-device signer that `sign` now uses had never been called before, and
   it computed the signature twice: the Base64 it returned was the signature of
   empty input, with line breaks. It signs once and returns standard Base64 on

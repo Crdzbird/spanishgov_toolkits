@@ -122,90 +122,6 @@ void main() {
       expect(result.tagId, 'ABCD1234');
     });
 
-    test('readCertificateDetails returns CertificateInfo', () async {
-      mockApi.certDetailsResult = DnieCertificateDetailsMessage(
-        subjectCommonName: 'GARCIA LOPEZ, JUAN (FIRMA)',
-        subjectSerialNumber: '12345678Z',
-        issuerCommonName: 'AC DNIE 001',
-        issuerOrganization: 'FNMT-RCM',
-        notValidBefore: 1609459200000,
-        notValidAfter: 1893456000000,
-        serialNumber: 'abc123',
-        isCurrentlyValid: true,
-      );
-
-      final result = await platform.readCertificateDetails(
-        can: '123456',
-        pin: 'myPin',
-      );
-
-      expect(result.subjectCommonName, 'GARCIA LOPEZ, JUAN (FIRMA)');
-      expect(result.subjectSerialNumber, '12345678Z');
-      expect(result.isCurrentlyValid, isTrue);
-      expect(mockApi.lastCertDetailsCertificateType, 'SIGN');
-    });
-
-    test('readCertificateDetails passes AUTH certificate type', () async {
-      mockApi.certDetailsResult = DnieCertificateDetailsMessage(
-        subjectCommonName: 'GARCIA LOPEZ, JUAN (AUTENTICACION)',
-        subjectSerialNumber: '12345678Z',
-        issuerCommonName: 'AC DNIE 001',
-        issuerOrganization: 'FNMT-RCM',
-        notValidBefore: 1609459200000,
-        notValidAfter: 1893456000000,
-        serialNumber: 'abc123',
-        isCurrentlyValid: true,
-      );
-
-      await platform.readCertificateDetails(
-        can: '123456',
-        pin: 'myPin',
-        certificateType: DnieCertificateType.auth,
-      );
-
-      expect(mockApi.lastCertDetailsCertificateType, 'AUTH');
-    });
-
-    test('readPersonalData returns PersonalData', () async {
-      mockApi.personalDataResult = DniePersonalDataMessage(
-        fullName: 'JUAN GARCIA LOPEZ',
-        givenName: 'JUAN',
-        surnames: 'GARCIA LOPEZ',
-        nif: '12345678Z',
-        country: 'ES',
-        certificateType: 'FIRMA',
-      );
-
-      final result = await platform.readPersonalData(
-        can: '123456',
-        pin: 'myPin',
-      );
-
-      expect(result.fullName, 'JUAN GARCIA LOPEZ');
-      expect(result.nif, '12345678Z');
-      expect(result.certificateType, 'FIRMA');
-      expect(mockApi.lastPersonalDataCertificateType, 'SIGN');
-    });
-
-    test('readPersonalData passes AUTH certificate type', () async {
-      mockApi.personalDataResult = DniePersonalDataMessage(
-        fullName: 'JUAN GARCIA LOPEZ',
-        givenName: 'JUAN',
-        surnames: 'GARCIA LOPEZ',
-        nif: '12345678Z',
-        country: 'ES',
-        certificateType: 'AUTENTICACION',
-      );
-
-      await platform.readPersonalData(
-        can: '123456',
-        pin: 'myPin',
-        certificateType: DnieCertificateType.auth,
-      );
-
-      expect(mockApi.lastPersonalDataCertificateType, 'AUTH');
-    });
-
     test('verifyPin completes without error', () async {
       await platform.verifyPin(
         can: '123456',
@@ -262,10 +178,6 @@ class _MockHostApi implements FelectronicDnieHostApi {
   String? lastReadCertCertificateType;
 
   DnieCardProbeMessage? probeCardResult;
-  DnieCertificateDetailsMessage? certDetailsResult;
-  String? lastCertDetailsCertificateType;
-  DniePersonalDataMessage? personalDataResult;
-  String? lastPersonalDataCertificateType;
   DnieNfcStatusMessage? nfcStatusResult;
   bool stopSignCalled = false;
   bool verifyPinCalled = false;
@@ -324,28 +236,6 @@ class _MockHostApi implements FelectronicDnieHostApi {
 
   @override
   Future<DnieCardProbeMessage> probeCard(int timeout) async => probeCardResult!;
-
-  @override
-  Future<DnieCertificateDetailsMessage> readCertificateDetails(
-    String can,
-    String pin,
-    int timeout,
-    String certificateType,
-  ) async {
-    lastCertDetailsCertificateType = certificateType;
-    return certDetailsResult!;
-  }
-
-  @override
-  Future<DniePersonalDataMessage> readPersonalData(
-    String can,
-    String pin,
-    int timeout,
-    String certificateType,
-  ) async {
-    lastPersonalDataCertificateType = certificateType;
-    return personalDataResult!;
-  }
 
   @override
   Future<void> verifyPin(

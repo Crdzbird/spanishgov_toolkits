@@ -26,31 +26,32 @@ Future<SignedData> probeAndSign({
   );
 }
 
-/// Reads both personal data and certificate details.
+/// Reads both personal data and certificate details in one NFC read.
 ///
-/// This takes two NFC reads, one per operation.
+/// Throws [DnieUnknownError] if the card's certificate cannot be decoded.
 Future<DnieIdentity> readFullIdentity({
   required String can,
   required String pin,
   DnieCertificateType certificateType = DnieCertificateType.sign,
   Duration timeout = dnieDefaultTimeout,
-}) async => DnieIdentity(
-  personalData: await dnie.readPersonalData(
+}) async {
+  final certificate = (await dnie.readCertificate(
     can: can,
     pin: pin,
     timeout: timeout,
     certificateType: certificateType,
-  ),
-  certificateInfo: await dnie.readCertificateDetails(
-    can: can,
-    pin: pin,
-    timeout: timeout,
-    certificateType: certificateType,
-  ),
-);
+  )).parsedCertificate;
+  if (certificate == null) {
+    throw const DnieUnknownError('The DNIe certificate cannot be read.');
+  }
+  return DnieIdentity(
+    personalData: certificate.toPersonalData(),
+    certificateInfo: certificate.toCertificateInfo(),
+  );
+}
 
 /// Checks NFC, then probes the card, then verifies the PIN, stopping at the
-/// first step that fails.
+/// first step that fails. A wrong PIN uses up one of the card's attempts.
 ///
 /// Never throws a [DnieError]: it is captured in [DnieReadiness.error].
 Future<DnieReadiness> checkReadiness({

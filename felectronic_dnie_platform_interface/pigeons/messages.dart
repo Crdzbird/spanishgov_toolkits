@@ -41,74 +41,6 @@ class DnieCardProbeMessage {
   final String tagId;
 }
 
-/// Parsed X.509 certificate details from the DNIe.
-class DnieCertificateDetailsMessage {
-  DnieCertificateDetailsMessage({
-    required this.subjectCommonName,
-    required this.subjectSerialNumber,
-    required this.issuerCommonName,
-    required this.issuerOrganization,
-    required this.notValidBefore,
-    required this.notValidAfter,
-    required this.serialNumber,
-    required this.isCurrentlyValid,
-  });
-
-  /// Subject common name (e.g. "APELLIDO1 APELLIDO2, NOMBRE (FIRMA)").
-  final String subjectCommonName;
-
-  /// Subject serial number (NIF, e.g. "12345678Z").
-  final String subjectSerialNumber;
-
-  /// Issuer common name.
-  final String issuerCommonName;
-
-  /// Issuer organization.
-  final String issuerOrganization;
-
-  /// Certificate validity start as epoch milliseconds.
-  final int notValidBefore;
-
-  /// Certificate validity end as epoch milliseconds.
-  final int notValidAfter;
-
-  /// Certificate serial number as hex string.
-  final String serialNumber;
-
-  /// Whether the certificate is currently valid.
-  final bool isCurrentlyValid;
-}
-
-/// Personal data extracted from the DNIe certificate subject DN.
-class DniePersonalDataMessage {
-  DniePersonalDataMessage({
-    required this.fullName,
-    required this.givenName,
-    required this.surnames,
-    required this.nif,
-    required this.country,
-    required this.certificateType,
-  });
-
-  /// Full name (given name + surnames).
-  final String fullName;
-
-  /// Given name / first name.
-  final String givenName;
-
-  /// Surnames (first + second).
-  final String surnames;
-
-  /// NIF (Numero de Identificacion Fiscal).
-  final String nif;
-
-  /// Country code (e.g. "ES").
-  final String country;
-
-  /// Certificate type (e.g. "FIRMA", "AUTENTICACION").
-  final String certificateType;
-}
-
 /// NFC hardware status of the device.
 class DnieNfcStatusMessage {
   DnieNfcStatusMessage({
@@ -174,29 +106,8 @@ abstract class FelectronicDnieHostApi {
   @async
   DnieCardProbeMessage probeCard(int timeout);
 
-  /// Reads and parses X.509 certificate details from the DNIe.
-  ///
-  /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-  @async
-  DnieCertificateDetailsMessage readCertificateDetails(
-    String can,
-    String pin,
-    int timeout,
-    String certificateType,
-  );
-
-  /// Reads personal data from the DNIe certificate subject DN.
-  ///
-  /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-  @async
-  DniePersonalDataMessage readPersonalData(
-    String can,
-    String pin,
-    int timeout,
-    String certificateType,
-  );
-
-  /// Verifies PIN and CAN credentials without signing.
+  /// Presents the PIN to the card without signing. A wrong one uses up an
+  /// attempt.
   ///
   /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
   @async

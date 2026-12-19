@@ -294,150 +294,6 @@ data class DnieCardProbeMessage (
 }
 
 /**
- * Parsed X.509 certificate details from the DNIe.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
-data class DnieCertificateDetailsMessage (
-  /** Subject common name (e.g. "APELLIDO1 APELLIDO2, NOMBRE (FIRMA)"). */
-  val subjectCommonName: String,
-  /** Subject serial number (NIF, e.g. "12345678Z"). */
-  val subjectSerialNumber: String,
-  /** Issuer common name. */
-  val issuerCommonName: String,
-  /** Issuer organization. */
-  val issuerOrganization: String,
-  /** Certificate validity start as epoch milliseconds. */
-  val notValidBefore: Long,
-  /** Certificate validity end as epoch milliseconds. */
-  val notValidAfter: Long,
-  /** Certificate serial number as hex string. */
-  val serialNumber: String,
-  /** Whether the certificate is currently valid. */
-  val isCurrentlyValid: Boolean
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): DnieCertificateDetailsMessage {
-      val subjectCommonName = pigeonVar_list[0] as String
-      val subjectSerialNumber = pigeonVar_list[1] as String
-      val issuerCommonName = pigeonVar_list[2] as String
-      val issuerOrganization = pigeonVar_list[3] as String
-      val notValidBefore = pigeonVar_list[4] as Long
-      val notValidAfter = pigeonVar_list[5] as Long
-      val serialNumber = pigeonVar_list[6] as String
-      val isCurrentlyValid = pigeonVar_list[7] as Boolean
-      return DnieCertificateDetailsMessage(subjectCommonName, subjectSerialNumber, issuerCommonName, issuerOrganization, notValidBefore, notValidAfter, serialNumber, isCurrentlyValid)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      subjectCommonName,
-      subjectSerialNumber,
-      issuerCommonName,
-      issuerOrganization,
-      notValidBefore,
-      notValidAfter,
-      serialNumber,
-      isCurrentlyValid,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other == null || other.javaClass != javaClass) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    val other = other as DnieCertificateDetailsMessage
-    return MessagesPigeonUtils.deepEquals(this.subjectCommonName, other.subjectCommonName) && MessagesPigeonUtils.deepEquals(this.subjectSerialNumber, other.subjectSerialNumber) && MessagesPigeonUtils.deepEquals(this.issuerCommonName, other.issuerCommonName) && MessagesPigeonUtils.deepEquals(this.issuerOrganization, other.issuerOrganization) && MessagesPigeonUtils.deepEquals(this.notValidBefore, other.notValidBefore) && MessagesPigeonUtils.deepEquals(this.notValidAfter, other.notValidAfter) && MessagesPigeonUtils.deepEquals(this.serialNumber, other.serialNumber) && MessagesPigeonUtils.deepEquals(this.isCurrentlyValid, other.isCurrentlyValid)
-  }
-
-  override fun hashCode(): Int {
-    var result = javaClass.hashCode()
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.subjectCommonName)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.subjectSerialNumber)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.issuerCommonName)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.issuerOrganization)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.notValidBefore)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.notValidAfter)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.serialNumber)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.isCurrentlyValid)
-    return result
-  }
-  override fun toString(): String {
-    return "DnieCertificateDetailsMessage(subjectCommonName=$subjectCommonName, subjectSerialNumber=$subjectSerialNumber, issuerCommonName=$issuerCommonName, issuerOrganization=$issuerOrganization, notValidBefore=$notValidBefore, notValidAfter=$notValidAfter, serialNumber=$serialNumber, isCurrentlyValid=$isCurrentlyValid)"
-  }
-}
-
-/**
- * Personal data extracted from the DNIe certificate subject DN.
- *
- * Generated class from Pigeon that represents data sent in messages.
- */
-data class DniePersonalDataMessage (
-  /** Full name (given name + surnames). */
-  val fullName: String,
-  /** Given name / first name. */
-  val givenName: String,
-  /** Surnames (first + second). */
-  val surnames: String,
-  /** NIF (Numero de Identificacion Fiscal). */
-  val nif: String,
-  /** Country code (e.g. "ES"). */
-  val country: String,
-  /** Certificate type (e.g. "FIRMA", "AUTENTICACION"). */
-  val certificateType: String
-)
- {
-  companion object {
-    fun fromList(pigeonVar_list: List<Any?>): DniePersonalDataMessage {
-      val fullName = pigeonVar_list[0] as String
-      val givenName = pigeonVar_list[1] as String
-      val surnames = pigeonVar_list[2] as String
-      val nif = pigeonVar_list[3] as String
-      val country = pigeonVar_list[4] as String
-      val certificateType = pigeonVar_list[5] as String
-      return DniePersonalDataMessage(fullName, givenName, surnames, nif, country, certificateType)
-    }
-  }
-  fun toList(): List<Any?> {
-    return listOf(
-      fullName,
-      givenName,
-      surnames,
-      nif,
-      country,
-      certificateType,
-    )
-  }
-  override fun equals(other: Any?): Boolean {
-    if (other == null || other.javaClass != javaClass) {
-      return false
-    }
-    if (this === other) {
-      return true
-    }
-    val other = other as DniePersonalDataMessage
-    return MessagesPigeonUtils.deepEquals(this.fullName, other.fullName) && MessagesPigeonUtils.deepEquals(this.givenName, other.givenName) && MessagesPigeonUtils.deepEquals(this.surnames, other.surnames) && MessagesPigeonUtils.deepEquals(this.nif, other.nif) && MessagesPigeonUtils.deepEquals(this.country, other.country) && MessagesPigeonUtils.deepEquals(this.certificateType, other.certificateType)
-  }
-
-  override fun hashCode(): Int {
-    var result = javaClass.hashCode()
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.fullName)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.givenName)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.surnames)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.nif)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.country)
-    result = 31 * result + MessagesPigeonUtils.deepHash(this.certificateType)
-    return result
-  }
-  override fun toString(): String {
-    return "DniePersonalDataMessage(fullName=$fullName, givenName=$givenName, surnames=$surnames, nif=$nif, country=$country, certificateType=$certificateType)"
-  }
-}
-
-/**
  * NFC hardware status of the device.
  *
  * Generated class from Pigeon that represents data sent in messages.
@@ -498,16 +354,6 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       131.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          DnieCertificateDetailsMessage.fromList(it)
-        }
-      }
-      132.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          DniePersonalDataMessage.fromList(it)
-        }
-      }
-      133.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
           DnieNfcStatusMessage.fromList(it)
         }
       }
@@ -524,16 +370,8 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.toList())
       }
-      is DnieCertificateDetailsMessage -> {
-        stream.write(131)
-        writeValue(stream, value.toList())
-      }
-      is DniePersonalDataMessage -> {
-        stream.write(132)
-        writeValue(stream, value.toList())
-      }
       is DnieNfcStatusMessage -> {
-        stream.write(133)
+        stream.write(131)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -578,19 +416,8 @@ interface FelectronicDnieHostApi {
    */
   fun probeCard(timeout: Long, callback: (Result<DnieCardProbeMessage>) -> Unit)
   /**
-   * Reads and parses X.509 certificate details from the DNIe.
-   *
-   * [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-   */
-  fun readCertificateDetails(can: String, pin: String, timeout: Long, certificateType: String, callback: (Result<DnieCertificateDetailsMessage>) -> Unit)
-  /**
-   * Reads personal data from the DNIe certificate subject DN.
-   *
-   * [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-   */
-  fun readPersonalData(can: String, pin: String, timeout: Long, certificateType: String, callback: (Result<DniePersonalDataMessage>) -> Unit)
-  /**
-   * Verifies PIN and CAN credentials without signing.
+   * Presents the PIN to the card without signing. A wrong one uses up an
+   * attempt.
    *
    * [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
    */
@@ -702,52 +529,6 @@ interface FelectronicDnieHostApi {
             val args = message as List<Any?>
             val timeoutArg = args[0] as Long
             api.probeCard(timeoutArg) { result: Result<DnieCardProbeMessage> ->
-              val error = result.exceptionOrNull()
-              if (error != null) {
-                reply.reply(MessagesPigeonUtils.wrapError(error))
-              } else {
-                val data = result.getOrNull()
-                reply.reply(MessagesPigeonUtils.wrapResult(data))
-              }
-            }
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.readCertificateDetails$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val canArg = args[0] as String
-            val pinArg = args[1] as String
-            val timeoutArg = args[2] as Long
-            val certificateTypeArg = args[3] as String
-            api.readCertificateDetails(canArg, pinArg, timeoutArg, certificateTypeArg) { result: Result<DnieCertificateDetailsMessage> ->
-              val error = result.exceptionOrNull()
-              if (error != null) {
-                reply.reply(MessagesPigeonUtils.wrapError(error))
-              } else {
-                val data = result.getOrNull()
-                reply.reply(MessagesPigeonUtils.wrapResult(data))
-              }
-            }
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.readPersonalData$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val canArg = args[0] as String
-            val pinArg = args[1] as String
-            val timeoutArg = args[2] as Long
-            val certificateTypeArg = args[3] as String
-            api.readPersonalData(canArg, pinArg, timeoutArg, certificateTypeArg) { result: Result<DniePersonalDataMessage> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(MessagesPigeonUtils.wrapError(error))

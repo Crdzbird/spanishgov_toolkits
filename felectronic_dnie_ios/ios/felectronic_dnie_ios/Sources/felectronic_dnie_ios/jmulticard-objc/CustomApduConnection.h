@@ -35,13 +35,16 @@
 @protocol EsGobJmulticardConnectionApduConnection;
 @protocol EsGobJmulticardConnectionCardConnectionListener;
 
+/// Sends a command to the card and blocks for its answer, status word
+/// included. Answers `nil` if the card is gone.
+typedef NSData *_Nullable (^DNIeTransceiver)(NSData *_Nonnull command);
+
+/// The connection jmulticard talks to the card through.
 @interface CustomApduConnection : EsGobJmulticardConnectionAbstractApduConnectionIso7816
 
 #pragma mark Public
 
-- (instancetype __nonnull)init;
-
-- (instancetype __nonnull)initWithId:(id)nfcTagRdrSess withId:(id)nfcTag;
+- (instancetype __nonnull)initWithTransceiver:(DNIeTransceiver _Nonnull)transceiver;
 
 - (void)addCardConnectionListenerWithEsGobJmulticardConnectionCardConnectionListener:(id<EsGobJmulticardConnectionCardConnectionListener>)ccl;
 
@@ -71,25 +74,7 @@
 
 - (EsGobJmulticardApduResponseApdu *)internalTransmitWithByteArray:(IOSByteArray *)apdu;
 
-#pragma mark Custom public
-
-- (void)setTagSendCommandResponse:(NSData *)data;
-
-#pragma mark Properties
-
-@property (nonatomic, strong) EsGobJmulticardApduResponseApdu *apduResponse;
-
 @end
-
-J2OBJC_EMPTY_STATIC_INIT(CustomApduConnection)
-
-FOUNDATION_EXPORT void CustomApduConnection_initWithId_withId_(CustomApduConnection *self, id nfcTagRdrSess, id nfcTag);
-
-FOUNDATION_EXPORT CustomApduConnection *new_CustomApduConnection_initWithId_withId_(id nfcTagRdrSess, id nfcTag) NS_RETURNS_RETAINED;
-
-FOUNDATION_EXPORT CustomApduConnection *create_CustomApduConnection_initWithId_withId_(id nfcTagRdrSess, id nfcTag);
-
-J2OBJC_TYPE_LITERAL_HEADER(CustomApduConnection)
 
 #endif
 

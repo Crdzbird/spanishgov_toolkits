@@ -15,12 +15,28 @@ See "Migrating from 2.x" in the README.
   `DnieError`.
 - Requires Flutter 3.44 and Dart 3.12, the minimum for the Android
   implementation now that it uses built-in Kotlin.
+- `verifyPin`, `DnieSession.verifyCredentials` and `checkReadiness` make the
+  card check the PIN. They used to accept any PIN. A wrong one now throws
+  `DnieWrongPinError` and uses up one of the attempts the card allows.
 
 ### Added
 
 - `signCades` and `DnieSession.signCades`: the CAdES signature `sign` used to
   return on Android, through the remote three-phase service. Android only; iOS
   throws `DnieUnsupportedError`.
+
+### Changed
+
+- `readFullIdentity` reads the card once instead of twice.
+
+### Fixed
+
+- `readPersonalData`, `readCertificateDetails` and `readFullIdentity` return
+  the whole name, the NIF, the issuer and the validity on both platforms.
+- Release builds on Android can read a DNIe. See the `felectronic_dnie_android`
+  changelog.
+- Every native failure on iOS reaches Dart. See the `felectronic_dnie_ios`
+  changelog.
 
 ## 2.0.0
 

@@ -50,7 +50,7 @@ final class CertificateInfo {
   final String serialNumber;
 
   /// Whether the certificate was valid when the card was read, as judged by
-  /// the device clock on the native side.
+  /// the device clock.
   final bool isCurrentlyValid;
 
   /// Whether [moment] falls within the validity period, bounds included.

@@ -36,8 +36,23 @@ class ExceptionMappingTest {
     }
 
     @Test
-    fun `wire codes are the class names Dart maps`() {
-        assertEquals("DSNfcUnavailableException", DSNfcUnavailableException()::class.java.simpleName)
-        assertEquals("DSDNIeWrongPINException", DSDNIeWrongPINException(1)::class.java.simpleName)
+    fun `codes are the ones Dart maps, not class names`() {
+        val codes = listOf(
+            DSTimeoutException(),
+            DSCancelledException(),
+            DSNfcUnavailableException(),
+            DSDNIeProviderException(),
+            DSUnderageDocumentException(),
+            DSExpiredCertificateException(),
+            DSDNIeConnectionException(),
+            DSSigningException(),
+            DSDNIeWrongPINException(1),
+            DSDNIeWrongCANException(),
+            DSDNIeLockedPINException(),
+            DSNotDNIeException(),
+            DSDNIeDamagedException()
+        )
+        codes.forEach { assertEquals(it::class.java.simpleName, it.dartCode) }
+        assertEquals("DSUnknownException", IllegalStateException().dartCode)
     }
 }

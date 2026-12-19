@@ -2,134 +2,62 @@ package es.gob.electronic_dnie.jmulticard
 
 import android.nfc.Tag
 import android.nfc.tech.IsoDep
-import android.util.Log
-import es.gob.jmulticard.HexUtils
+import es.gob.electronic_dnie.utils.DSNotDNIeException
 import es.gob.jmulticard.apdu.ResponseApdu
-import es.gob.jmulticard.apdu.dnie.VerifyApduCommand
 import es.gob.jmulticard.connection.AbstractApduConnectionIso7816
 import es.gob.jmulticard.connection.ApduConnection
 import es.gob.jmulticard.connection.ApduConnectionException
 import es.gob.jmulticard.connection.ApduConnectionProtocol
-import java.io.IOException
 
-private const val TAG = "AndroidNfcConnection"
 private const val ISODEP_TIMEOUT = 3000
-private const val DEBUG = true
 
-class AndroidNfcConnection(tag: Tag?) : AbstractApduConnectionIso7816() {
-    private val mIsoDep: IsoDep?
+/** An ISO-DEP connection to the card in [tag], as jmulticard expects it. */
+class AndroidNfcConnection(tag: Tag) : AbstractApduConnectionIso7816() {
+    private val isoDep: IsoDep = IsoDep.get(tag) ?: throw DSNotDNIeException()
 
     init {
-        requireNotNull(tag) {
-            "El tag NFC no puede ser nulo"
-        }
-        mIsoDep = IsoDep.get(tag)
-        mIsoDep.connect()
-        mIsoDep.timeout = ISODEP_TIMEOUT
+        open()
+    }
+
+    /** Sends [apdu]. Nothing is logged: commands carry the PIN and keys. */
+    @Throws(ApduConnectionException::class)
+    public override fun internalTransmit(apdu: ByteArray): ResponseApdu =
+        ResponseApdu(reporting("Error tratando de transmitir la APDU") { isoDep.transceive(apdu) })
+
+    /** Connects, and sets the timeout, which closing the tag resets. */
+    @Throws(ApduConnectionException::class)
+    override fun open() = reporting("Error intentando abrir la comunicacion NFC") {
+        if (!isoDep.isConnected) isoDep.connect()
+        isoDep.timeout = ISODEP_TIMEOUT
     }
 
     @Throws(ApduConnectionException::class)
-    public override fun internalTransmit(apdu: ByteArray): ResponseApdu {
-        if (mIsoDep == null) {
-            throw ApduConnectionException("No se puede transmitir sobre una conexion NFC cerrada")
-        }
-        val isChv = apdu[1] == VerifyApduCommand.INS_VERIFY
-        if (DEBUG) {
-            val apduLog = if (isChv) {
-                "Verificacion de PIN"
-            } else {
-                HexUtils.hexify(apdu, apdu.size > 32)
-            }
-            Log.d(
-                TAG,
-                "Se va a enviar la APDU:$apduLog".trimIndent()
-            )
-        }
-
-        val bResp: ByteArray = try {
-            mIsoDep.transceive(apdu)
-        } catch (e: IOException) {
-            val apduError = if (isChv) {
-                "Verificacion de PIN"
-            } else {
-                HexUtils.hexify(apdu, apdu.size > 32)
-            }
-            throw ApduConnectionException(
-                "Error tratando de transmitir la APDU: $apduError".trimIndent(),
-                e
-            )
-        }
-        val response = ResponseApdu(bResp)
-        if (DEBUG) {
-            Log.d(
-                TAG,
-                "Respuesta: ${HexUtils.hexify(response.bytes, bResp.size > 32)}".trimIndent()
-            )
-        }
-        return response
+    override fun close() = reporting("Error cerrando la conexion con la tarjeta") {
+        isoDep.close()
     }
 
     @Throws(ApduConnectionException::class)
-    override fun open() {
-        try {
-            if (!mIsoDep!!.isConnected) {
-                mIsoDep.connect()
-            }
-        } catch (e: Exception) {
-            throw ApduConnectionException(
-                "Error intentando abrir la comunicacion NFC contra la tarjeta",
-                e
-            )
-        }
-    }
+    override fun reset(): ByteArray = isoDep.historicalBytes
+        ?: isoDep.hiLayerResponse
+        ?: throw ApduConnectionException("La tarjeta no ha enviado su identificacion")
 
-    @Throws(ApduConnectionException::class)
-    override fun close() {
-        try {
-            mIsoDep!!.close()
-        } catch (ioe: IOException) {
-            throw ApduConnectionException(
-                "Error indefinido cerrando la conexion con la tarjeta",
-                ioe
-            )
-        }
-    }
+    override fun getTerminals(onlyWithCardPresent: Boolean): LongArray = longArrayOf(0)
 
-    @Throws(ApduConnectionException::class)
-    override fun reset(): ByteArray {
-        if (mIsoDep != null) {
-            return if (mIsoDep.historicalBytes != null) {
-                mIsoDep.historicalBytes
-            } else {
-                mIsoDep.hiLayerResponse
-            }
-        }
-        throw ApduConnectionException(
-            "Error indefinido reiniciando la conexion con la tarjeta"
-        )
-    }
+    override fun getTerminalInfo(terminal: Int): String = "Interfaz ISO-DEP NFC de Android"
 
-    override fun getTerminals(onlyWithCardPresent: Boolean): LongArray {
-        return longArrayOf(0)
-    }
+    override fun setTerminal(t: Int) = Unit
 
-    override fun getTerminalInfo(terminal: Int): String {
-        return "Interfaz ISO-DEP NFC de Android"
-    }
+    override fun isOpen(): Boolean = isoDep.isConnected
 
-    override fun setTerminal(t: Int) {}
+    override fun setProtocol(p: ApduConnectionProtocol) = Unit
 
-    override fun isOpen(): Boolean {
-        return mIsoDep!!.isConnected
-    }
+    override fun getSubConnection(): ApduConnection? = null
 
-    override fun setProtocol(p: ApduConnectionProtocol) {}
+    override fun getMaxApduSize(): Int = 0xff
 
-    override fun getSubConnection(): ApduConnection? {
-        return null
-    }
-
-    override fun getMaxApduSize(): Int {
-        return 0xff
+    private fun <T> reporting(message: String, action: () -> T): T = try {
+        action()
+    } catch (error: Exception) {
+        throw ApduConnectionException(message, error)
     }
 }

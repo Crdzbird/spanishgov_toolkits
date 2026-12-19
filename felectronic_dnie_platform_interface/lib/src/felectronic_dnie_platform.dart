@@ -6,8 +6,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 /// {@template felectronic_dnie_platform}
 /// The interface that implementations of felectronic_dnie must implement.
 ///
-/// Implementations should extend this class rather than implement it, so
-/// newly added methods do not break them.
+/// Extend this class rather than implement it, so new methods do not break you.
 /// {@endtemplate}
 abstract class FelectronicDniePlatform extends PlatformInterface {
   /// {@macro felectronic_dnie_platform}
@@ -57,9 +56,7 @@ abstract class FelectronicDniePlatform extends PlatformInterface {
   /// Stops the NFC operation in progress, failing it with [DnieCancelledError].
   Future<void> stopSign();
 
-  /// Reads the [certificateType] certificate without signing anything.
-  ///
-  /// Only [SignedData.certificate] is populated.
+  /// Reads the [certificateType] certificate; nothing else is populated.
   Future<SignedData> readCertificate({
     required String can,
     required String pin,
@@ -67,8 +64,7 @@ abstract class FelectronicDniePlatform extends PlatformInterface {
     DnieCertificateType certificateType = DnieCertificateType.sign,
   });
 
-  /// Probes an NFC card to check if it is a valid Spanish DNIe, with no CAN
-  /// or PIN.
+  /// Checks whether a card is a Spanish DNIe, with no CAN or PIN.
   Future<CardProbeResult> probeCard({Duration timeout = dnieDefaultTimeout});
 
   /// Reads and parses the [certificateType] certificate's X.509 details.
@@ -87,7 +83,10 @@ abstract class FelectronicDniePlatform extends PlatformInterface {
     DnieCertificateType certificateType = DnieCertificateType.sign,
   });
 
-  /// Verifies [can] and [pin] without signing. Throws [DnieError] if wrong.
+  /// Presents [can] and [pin] to the card without signing.
+  ///
+  /// A wrong PIN throws [DnieWrongPinError] and uses up one of the attempts
+  /// the card allows before it locks.
   Future<void> verifyPin({
     required String can,
     required String pin,

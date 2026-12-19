@@ -84,7 +84,7 @@ final class DnieSession {
     certificateType: certificateType,
   );
 
-  /// Verifies that CAN and PIN are correct.
+  /// Presents the CAN and PIN to the card. A wrong PIN uses up an attempt.
   Future<void> verifyCredentials() => dnie.verifyPin(
     can: _can,
     pin: _pin,

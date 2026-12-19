@@ -83,7 +83,6 @@ iOS implementation for reading and signing with Spanish electronic DNIe
   # hand. 49 headers, against the 1,176 that DNIeManagerImports.h pulled in.
   swift_facing_headers = [
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/DNIe/DNIeExceptionCatcher.h',
-    'felectronic_dnie_ios/Sources/felectronic_dnie_ios/XMLKit/XMLKit.h',
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/j2objc/java/lang/Byte.h',
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/j2objc/IOSArray.h',
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/j2objc/IOSPrimitiveArray.h',
@@ -108,7 +107,6 @@ iOS implementation for reading and signing with Spanish electronic DNIe
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/CustomApduConnection.h',
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/DNIeSwiftBridge.h',
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/CustomDnieCallbackHandler.h',
-    'felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/afirma/es/gob/afirma/core/misc/Base64.h',
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/es/gob/jmulticard/CryptoHelper.h',
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/es/gob/jmulticard/card/AbstractSmartCard.h',
     'felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/es/gob/jmulticard/card/AuthenticationModeLockedException.h',
@@ -271,7 +269,6 @@ iOS implementation for reading and signing with Spanish electronic DNIe
       '"$(PODS_ROOT)/../.symlinks/plugins/felectronic_dnie_ios/ios/felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc"',
       '"$(PODS_ROOT)/../.symlinks/plugins/felectronic_dnie_ios/ios/felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/afirma"',
       '"$(PODS_ROOT)/../.symlinks/plugins/felectronic_dnie_ios/ios/felectronic_dnie_ios/Sources/felectronic_dnie_ios/DNIe"',
-      '"$(PODS_ROOT)/../.symlinks/plugins/felectronic_dnie_ios/ios/felectronic_dnie_ios/Sources/felectronic_dnie_ios/XMLKit"',
     ].join(' '),
     'OTHER_LDFLAGS[sdk=iphoneos*]' =>
       '$(inherited) -force_load "$(PODS_ROOT)/../.symlinks/plugins/felectronic_dnie_ios/ios/Frameworks/JRE.xcframework/ios-arm64/libjre_emul.a"',
@@ -340,7 +337,6 @@ s.dependency 'Flutter'
       '"$(PODS_TARGET_SRCROOT)/felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc"',
       '"$(PODS_TARGET_SRCROOT)/felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/afirma"',
       '"$(PODS_TARGET_SRCROOT)/felectronic_dnie_ios/Sources/felectronic_dnie_ios/DNIe"',
-      '"$(PODS_TARGET_SRCROOT)/felectronic_dnie_ios/Sources/felectronic_dnie_ios/XMLKit"',
     ].join(' '),
   }
   s.swift_version    = '5.0'

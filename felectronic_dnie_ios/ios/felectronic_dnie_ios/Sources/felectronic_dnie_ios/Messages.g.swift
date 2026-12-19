@@ -281,154 +281,6 @@ struct DnieCardProbeMessage: Hashable, CustomStringConvertible {
   }
 }
 
-/// Parsed X.509 certificate details from the DNIe.
-///
-/// Generated class from Pigeon that represents data sent in messages.
-struct DnieCertificateDetailsMessage: Hashable, CustomStringConvertible {
-  /// Subject common name (e.g. "APELLIDO1 APELLIDO2, NOMBRE (FIRMA)").
-  var subjectCommonName: String
-  /// Subject serial number (NIF, e.g. "12345678Z").
-  var subjectSerialNumber: String
-  /// Issuer common name.
-  var issuerCommonName: String
-  /// Issuer organization.
-  var issuerOrganization: String
-  /// Certificate validity start as epoch milliseconds.
-  var notValidBefore: Int64
-  /// Certificate validity end as epoch milliseconds.
-  var notValidAfter: Int64
-  /// Certificate serial number as hex string.
-  var serialNumber: String
-  /// Whether the certificate is currently valid.
-  var isCurrentlyValid: Bool
-
-
-  // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> DnieCertificateDetailsMessage? {
-    let subjectCommonName = pigeonVar_list[0] as! String
-    let subjectSerialNumber = pigeonVar_list[1] as! String
-    let issuerCommonName = pigeonVar_list[2] as! String
-    let issuerOrganization = pigeonVar_list[3] as! String
-    let notValidBefore = pigeonVar_list[4] as! Int64
-    let notValidAfter = pigeonVar_list[5] as! Int64
-    let serialNumber = pigeonVar_list[6] as! String
-    let isCurrentlyValid = pigeonVar_list[7] as! Bool
-
-    return DnieCertificateDetailsMessage(
-      subjectCommonName: subjectCommonName,
-      subjectSerialNumber: subjectSerialNumber,
-      issuerCommonName: issuerCommonName,
-      issuerOrganization: issuerOrganization,
-      notValidBefore: notValidBefore,
-      notValidAfter: notValidAfter,
-      serialNumber: serialNumber,
-      isCurrentlyValid: isCurrentlyValid
-    )
-  }
-  func toList() -> [Any?] {
-    return [
-      subjectCommonName,
-      subjectSerialNumber,
-      issuerCommonName,
-      issuerOrganization,
-      notValidBefore,
-      notValidAfter,
-      serialNumber,
-      isCurrentlyValid,
-    ]
-  }
-  static func == (lhs: DnieCertificateDetailsMessage, rhs: DnieCertificateDetailsMessage) -> Bool {
-    if Swift.type(of: lhs) != Swift.type(of: rhs) {
-      return false
-    }
-    return MessagesPigeonInternal.deepEquals(lhs.subjectCommonName, rhs.subjectCommonName) && MessagesPigeonInternal.deepEquals(lhs.subjectSerialNumber, rhs.subjectSerialNumber) && MessagesPigeonInternal.deepEquals(lhs.issuerCommonName, rhs.issuerCommonName) && MessagesPigeonInternal.deepEquals(lhs.issuerOrganization, rhs.issuerOrganization) && MessagesPigeonInternal.deepEquals(lhs.notValidBefore, rhs.notValidBefore) && MessagesPigeonInternal.deepEquals(lhs.notValidAfter, rhs.notValidAfter) && MessagesPigeonInternal.deepEquals(lhs.serialNumber, rhs.serialNumber) && MessagesPigeonInternal.deepEquals(lhs.isCurrentlyValid, rhs.isCurrentlyValid)
-  }
-
-  func hash(into hasher: inout Hasher) {
-    hasher.combine("DnieCertificateDetailsMessage")
-    MessagesPigeonInternal.deepHash(value: subjectCommonName, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: subjectSerialNumber, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: issuerCommonName, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: issuerOrganization, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: notValidBefore, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: notValidAfter, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: serialNumber, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: isCurrentlyValid, hasher: &hasher)
-  }
-
-  public var description: String {
-    return "DnieCertificateDetailsMessage(subjectCommonName: \(String(describing: subjectCommonName)), subjectSerialNumber: \(String(describing: subjectSerialNumber)), issuerCommonName: \(String(describing: issuerCommonName)), issuerOrganization: \(String(describing: issuerOrganization)), notValidBefore: \(String(describing: notValidBefore)), notValidAfter: \(String(describing: notValidAfter)), serialNumber: \(String(describing: serialNumber)), isCurrentlyValid: \(String(describing: isCurrentlyValid)))"
-  }
-}
-
-/// Personal data extracted from the DNIe certificate subject DN.
-///
-/// Generated class from Pigeon that represents data sent in messages.
-struct DniePersonalDataMessage: Hashable, CustomStringConvertible {
-  /// Full name (given name + surnames).
-  var fullName: String
-  /// Given name / first name.
-  var givenName: String
-  /// Surnames (first + second).
-  var surnames: String
-  /// NIF (Numero de Identificacion Fiscal).
-  var nif: String
-  /// Country code (e.g. "ES").
-  var country: String
-  /// Certificate type (e.g. "FIRMA", "AUTENTICACION").
-  var certificateType: String
-
-
-  // swift-format-ignore: AlwaysUseLowerCamelCase
-  static func fromList(_ pigeonVar_list: [Any?]) -> DniePersonalDataMessage? {
-    let fullName = pigeonVar_list[0] as! String
-    let givenName = pigeonVar_list[1] as! String
-    let surnames = pigeonVar_list[2] as! String
-    let nif = pigeonVar_list[3] as! String
-    let country = pigeonVar_list[4] as! String
-    let certificateType = pigeonVar_list[5] as! String
-
-    return DniePersonalDataMessage(
-      fullName: fullName,
-      givenName: givenName,
-      surnames: surnames,
-      nif: nif,
-      country: country,
-      certificateType: certificateType
-    )
-  }
-  func toList() -> [Any?] {
-    return [
-      fullName,
-      givenName,
-      surnames,
-      nif,
-      country,
-      certificateType,
-    ]
-  }
-  static func == (lhs: DniePersonalDataMessage, rhs: DniePersonalDataMessage) -> Bool {
-    if Swift.type(of: lhs) != Swift.type(of: rhs) {
-      return false
-    }
-    return MessagesPigeonInternal.deepEquals(lhs.fullName, rhs.fullName) && MessagesPigeonInternal.deepEquals(lhs.givenName, rhs.givenName) && MessagesPigeonInternal.deepEquals(lhs.surnames, rhs.surnames) && MessagesPigeonInternal.deepEquals(lhs.nif, rhs.nif) && MessagesPigeonInternal.deepEquals(lhs.country, rhs.country) && MessagesPigeonInternal.deepEquals(lhs.certificateType, rhs.certificateType)
-  }
-
-  func hash(into hasher: inout Hasher) {
-    hasher.combine("DniePersonalDataMessage")
-    MessagesPigeonInternal.deepHash(value: fullName, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: givenName, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: surnames, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: nif, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: country, hasher: &hasher)
-    MessagesPigeonInternal.deepHash(value: certificateType, hasher: &hasher)
-  }
-
-  public var description: String {
-    return "DniePersonalDataMessage(fullName: \(String(describing: fullName)), givenName: \(String(describing: givenName)), surnames: \(String(describing: surnames)), nif: \(String(describing: nif)), country: \(String(describing: country)), certificateType: \(String(describing: certificateType)))"
-  }
-}
-
 /// NFC hardware status of the device.
 ///
 /// Generated class from Pigeon that represents data sent in messages.
@@ -481,10 +333,6 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
     case 130:
       return DnieCardProbeMessage.fromList(self.readValue() as! [Any?])
     case 131:
-      return DnieCertificateDetailsMessage.fromList(self.readValue() as! [Any?])
-    case 132:
-      return DniePersonalDataMessage.fromList(self.readValue() as! [Any?])
-    case 133:
       return DnieNfcStatusMessage.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -500,14 +348,8 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? DnieCardProbeMessage {
       super.writeByte(130)
       super.writeValue(value.toList())
-    } else if let value = value as? DnieCertificateDetailsMessage {
-      super.writeByte(131)
-      super.writeValue(value.toList())
-    } else if let value = value as? DniePersonalDataMessage {
-      super.writeByte(132)
-      super.writeValue(value.toList())
     } else if let value = value as? DnieNfcStatusMessage {
-      super.writeByte(133)
+      super.writeByte(131)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -555,15 +397,8 @@ protocol FelectronicDnieHostApi {
   /// Probes an NFC card to check if it is a valid DNIe.
   /// No CAN or PIN required.
   func probeCard(timeout: Int64, completion: @escaping (Result<DnieCardProbeMessage, Error>) -> Void)
-  /// Reads and parses X.509 certificate details from the DNIe.
-  ///
-  /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-  func readCertificateDetails(can: String, pin: String, timeout: Int64, certificateType: String, completion: @escaping (Result<DnieCertificateDetailsMessage, Error>) -> Void)
-  /// Reads personal data from the DNIe certificate subject DN.
-  ///
-  /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-  func readPersonalData(can: String, pin: String, timeout: Int64, certificateType: String, completion: @escaping (Result<DniePersonalDataMessage, Error>) -> Void)
-  /// Verifies PIN and CAN credentials without signing.
+  /// Presents the PIN to the card without signing. A wrong one uses up an
+  /// attempt.
   ///
   /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
   func verifyPin(can: String, pin: String, timeout: Int64, certificateType: String, completion: @escaping (Result<Void, Error>) -> Void)
@@ -686,53 +521,8 @@ class FelectronicDnieHostApiSetup {
     } else {
       probeCardChannel.setMessageHandler(nil)
     }
-    /// Reads and parses X.509 certificate details from the DNIe.
-    ///
-    /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-    let readCertificateDetailsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.readCertificateDetails\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
-    if let api = api {
-      readCertificateDetailsChannel.setMessageHandler { message, reply in
-        let args = message as! [Any?]
-        let canArg = args[0] as! String
-        let pinArg = args[1] as! String
-        let timeoutArg = args[2] as! Int64
-        let certificateTypeArg = args[3] as! String
-        api.readCertificateDetails(can: canArg, pin: pinArg, timeout: timeoutArg, certificateType: certificateTypeArg) { result in
-          switch result {
-          case .success(let res):
-            reply(wrapResult(res))
-          case .failure(let error):
-            reply(wrapError(error))
-          }
-        }
-      }
-    } else {
-      readCertificateDetailsChannel.setMessageHandler(nil)
-    }
-    /// Reads personal data from the DNIe certificate subject DN.
-    ///
-    /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-    let readPersonalDataChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.readPersonalData\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
-    if let api = api {
-      readPersonalDataChannel.setMessageHandler { message, reply in
-        let args = message as! [Any?]
-        let canArg = args[0] as! String
-        let pinArg = args[1] as! String
-        let timeoutArg = args[2] as! Int64
-        let certificateTypeArg = args[3] as! String
-        api.readPersonalData(can: canArg, pin: pinArg, timeout: timeoutArg, certificateType: certificateTypeArg) { result in
-          switch result {
-          case .success(let res):
-            reply(wrapResult(res))
-          case .failure(let error):
-            reply(wrapError(error))
-          }
-        }
-      }
-    } else {
-      readPersonalDataChannel.setMessageHandler(nil)
-    }
-    /// Verifies PIN and CAN credentials without signing.
+    /// Presents the PIN to the card without signing. A wrong one uses up an
+    /// attempt.
     ///
     /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
     let verifyPinChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.verifyPin\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
