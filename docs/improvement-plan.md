@@ -7,13 +7,13 @@ simulator and with CI green.
 
 ## Where we started
 
-Measured on release builds of an empty Flutter 3.50 app, with and without
-`felectronic_dnie`:
+What `felectronic_dnie` adds to a release build of the same small app, on
+Flutter 3.50:
 
-| | Empty app | With the plugin | Cost |
+| | Without it | With it | Cost |
 |---|---|---|---|
-| Android, arm64 APK | 15.0 MB | 16.3 MB | 1.3 MB |
-| iOS, app bundle | 14.0 MB | 101.4 MB | 87.4 MB |
+| Android, arm64 APK | 13.8 MB | 16.3 MB | 2.6 MB |
+| iOS, app bundle | 12.4 MB | 101.4 MB | 89.0 MB |
 
 On iOS the transpiled Java runtime is linked twice: its 2,882 classes are in
 the app binary and again in the plugin framework.
@@ -33,7 +33,7 @@ correctness comes first.
 | 6 | Three-phase signing | Silent failures, speed, the second Kotlin implementation | Done |
 | 7 | iOS size | One copy of the runtime | Done, with phase 3 |
 | 8 | Web and desktop | Which packages can run there, and making them do it | Done |
-| 9 | Benchmark | Against the published versions and other libraries | Planned |
+| 9 | Benchmark | Against the published versions and other libraries | Done |
 
 ### 1. DNIe correctness
 
@@ -81,7 +81,7 @@ correctness comes first.
 
 | | Before | After |
 |---|---|---|
-| Parse a certificate | 33 us | 7.5 us |
+| Parse a certificate | 31 us | 4.8 us |
 | Read a 256 KB integer | 13.5 s | under 0.1 s |
 | Certificate with unique identifiers | Loses every extension | Keeps them |
 | Latin-1 name | Garbled | Read |
@@ -132,7 +132,7 @@ tests above would have caught it.
 | Release app | Before | After |
 |---|---|---|
 | App bundle | 101.4 MB | 60.7 MB |
-| Cost of the plugin | 87.4 MB | 46.7 MB |
+| Cost of the plugin | 89.0 MB | 48.4 MB |
 
 The Java runtime is linked once, into the app. This came with phase 3, because
 the same double linking made the first clean build fail, and removing the
@@ -158,8 +158,18 @@ Shipping code that handles private keys untested is worse than not having it.
 
 ### 9. Benchmark
 
-Compare certificate parsing and token decoding with other libraries, and
-everything that runs without a card with the published versions.
+The code and the results are in [benchmark](../benchmark/README.md). In short:
+
+| | Published | Now |
+|---|---|---|
+| Parse a DNIe-like certificate | 31.3 us | 4.8 us |
+| The fastest other library, of five | 6.1 us | |
+| `felectronic_dnie` in an Android app | 2.6 MB | 0.4 MB |
+| `felectronic_dnie` in an iOS app | 89.0 MB | 48.4 MB |
+
+It showed that `eid_icao` was still faster than the rewritten parser, so dates and
+object identifiers are now read without regular expressions or buffers, which
+took another third off.
 
 ## What only a card can prove
 

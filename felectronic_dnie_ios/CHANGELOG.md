@@ -16,7 +16,7 @@
 
 ### Changed
 
-- The plugin adds 46.7 MB to a release app instead of 87.4 MB. The Java runtime
+- The plugin adds 48.4 MB to a release app instead of 89 MB. The Java runtime
   it needs was linked twice, into the app and into the plugin's framework; it is
   now linked once, into the app.
 - `timeout` is respected, kept to between 3 and 30 seconds as on Android. It

@@ -25,7 +25,8 @@
 
 - Compiles against Android 16 (API 36) with BouncyCastle 1.87 and coroutines
   1.11.0. Retrofit, OkHttp, Gson, Core KTX, AppCompat, Security Crypto and
-  kotlin-reflect are gone.
+  kotlin-reflect are gone, and the plugin adds 0.4 MB to a release app instead
+  of 2.6 MB.
 
 ### Added
 

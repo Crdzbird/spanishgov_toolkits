@@ -1,0 +1,21 @@
+name: felectronic_benchmark
+description: Compares the felectronic packages with their published versions and with other libraries.
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  asn1lib: ^1.6.9
+  basic_utils: ^5.8.2
+  eid_icao: ^0.1.2
+  felectronic_triphase:
+    git:
+      url: https://github.com/Crdzbird/spanishgov_toolkits.git
+      ref: 52b2f2d
+      path: felectronic_triphase
+  felectronic_x509: 1.0.0
+  pkcs7: ^1.0.6
+  pointycastle: ^4.0.0
+  x509: ^0.2.4+3
+  x509_plus: ^1.0.0

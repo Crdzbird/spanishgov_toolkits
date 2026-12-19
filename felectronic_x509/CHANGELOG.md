@@ -9,7 +9,8 @@
 
 ### Changed
 
-- Parsing a certificate takes about a quarter of the time.
+- Parsing a certificate is 6 times as fast with an RSA 2048 key, and 13 times with
+  an RSA 4096 one.
 - A PEM with several certificates gives the first, rather than failing.
 
 ### Fixed

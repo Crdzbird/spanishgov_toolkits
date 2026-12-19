@@ -13,22 +13,27 @@ const _longestArc = 40;
 String decodeAsn1Oid(Uint8List bytes) {
   if (bytes.isEmpty) throw const FormatException('OID value is empty');
   if (bytes.last & 0x80 != 0) throw const FormatException('OID is cut short');
+  final isShort = bytes.length == 3 && bytes[0] >= 80 && _areSmall(bytes);
+  if (isShort) return '2.${bytes[0] - 80}.${bytes[1]}.${bytes[2]}';
   final result = StringBuffer();
   var start = 0;
   for (var i = 0; i < bytes.length; i++) {
     if (bytes[i] & 0x80 != 0) continue;
-    if (start == 0) {
-      _writeFirstArcs(result, _arc(bytes, start, i));
-    }
+    final arc = start == i ? bytes[i] : _arc(bytes, start, i);
+    if (start == 0) _writeFirstArcs(result, arc);
     if (start > 0) {
       result
         ..write('.')
-        ..write(_arc(bytes, start, i));
+        ..write(arc);
     }
     start = i + 1;
   }
   return result.toString();
 }
+
+/// Whether each of three [bytes] is a whole arc, as in the identifiers of name
+/// attributes and extensions, which are most of those in a certificate.
+bool _areSmall(Uint8List bytes) => (bytes[0] | bytes[1] | bytes[2]) < 0x80;
 
 /// The first two arcs share one number: `40 * first + second`, where the
 /// first is at most 2 and only then can the second pass 39.
