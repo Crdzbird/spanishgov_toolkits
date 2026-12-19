@@ -39,6 +39,7 @@ final class DnieCardSection extends StatelessWidget {
         controller: controller,
         icon: Icons.lock_open,
         label: 'Verify PIN',
+        hint: 'A wrong PIN uses up an attempt',
         working: 'Verifying the CAN and PIN',
         action: () => withSession(DnieCardActions.verify),
       ),
