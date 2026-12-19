@@ -1,9 +1,17 @@
 /// The @firma three-phase signing protocol.
 ///
-/// Shared by the electronic-certificate and DNIe signing paths: both run the
-/// identical protocol and differ only in how the PKCS#1 signature is produced.
+/// Produces CAdES, PAdES and XAdES signatures. The service builds them, and the
+/// private key stays on the device.
 library;
 
+export 'src/signature_algorithm.dart';
+export 'src/signature_format.dart';
 export 'src/triphase_client.dart';
-export 'src/triphase_protocol.dart';
+export 'src/triphase_codec.dart';
+export 'src/triphase_exception.dart';
+export 'src/triphase_exchange.dart';
+export 'src/triphase_request.dart';
+export 'src/triphase_requests.dart';
+export 'src/triphase_response.dart';
 export 'src/triphase_session.dart';
+export 'src/triphase_transport.dart';

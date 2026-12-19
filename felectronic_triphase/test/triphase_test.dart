@@ -17,15 +17,15 @@ import 'package:test/test.dart';
 void main() {
   /// A session document shaped like the service's.
   String sessionXml(String preBase64) => <String>[
-        '<xml>',
-        '<firmas>',
-        '<firma>',
-        '<param n="NEED_PRE">true</param>',
-        '<param n="PRE">$preBase64</param>',
-        '</firma>',
-        '</firmas>',
-        '</xml>',
-      ].join();
+    '<xml>',
+    '<firmas>',
+    '<firma>',
+    '<param n="NEED_PRE">true</param>',
+    '<param n="PRE">$preBase64</param>',
+    '</firma>',
+    '</firmas>',
+    '</xml>',
+  ].join();
 
   /// The service answers base64url without padding.
   String encodeResponse(String text) =>
@@ -33,6 +33,12 @@ void main() {
 
   final document = Uint8List.fromList(utf8.encode('the document to sign'));
   const certificate = 'Q2VydA'; // base64url of 'Cert'
+
+  TriphaseExchange exchange(TriphaseTransport transport) => TriphaseExchange(
+    transport: transport,
+    url: TriphaseClient.defaultServiceUrl,
+    fields: 'cop=sign',
+  );
 
   group('codec', () {
     test('decodes base64url without padding', () {
@@ -77,14 +83,14 @@ void main() {
 
   group('request bodies', () {
     test('pre-sign carries the operation, format and algorithm', () {
-      final body = TriphaseRequests.preSign(
+      final body = TriphaseRequests.common(
         certificateBase64: certificate,
         document: document,
         format: SignatureFormat.pades,
         algorithm: SignatureAlgorithm.sha256withRsa,
         extraParams: '',
       );
-      expect(body, startsWith('op=pre&cop=sign'));
+      expect(TriphaseRequests.preSign(body), startsWith('op=pre&cop=sign'));
       expect(body, contains('format=pades'));
       expect(body, contains('algo=SHA256withRSA'));
       expect(body, contains('cert=$certificate'));
@@ -94,7 +100,7 @@ void main() {
     /// would be misread in the body. The Android implementation rewrites it;
     /// an earlier revision here passed it through untouched.
     test('the certificate is rewritten to the url-safe alphabet', () {
-      final body = TriphaseRequests.preSign(
+      final body = TriphaseRequests.common(
         certificateBase64: 'MIIB+aa/bb==',
         document: document,
         format: SignatureFormat.cades,
@@ -114,13 +120,13 @@ void main() {
 
     /// Android appends the field only when there is something to send.
     test('params is omitted when empty and present when not', () {
-      String bodyWith(String extra) => TriphaseRequests.preSign(
-            certificateBase64: certificate,
-            document: document,
-            format: SignatureFormat.cades,
-            algorithm: SignatureAlgorithm.sha256withRsa,
-            extraParams: extra,
-          );
+      String bodyWith(String extra) => TriphaseRequests.common(
+        certificateBase64: certificate,
+        document: document,
+        format: SignatureFormat.cades,
+        algorithm: SignatureAlgorithm.sha256withRsa,
+        extraParams: extra,
+      );
 
       expect(bodyWith(''), isNot(contains('params=')));
       expect(
@@ -132,7 +138,7 @@ void main() {
     /// params keeps the standard alphabet while cert and doc do not — a
     /// genuine asymmetry in the Android implementation, reproduced here.
     test('params stays standard base64 while cert and doc are rewritten', () {
-      final body = TriphaseRequests.preSign(
+      final body = TriphaseRequests.common(
         certificateBase64: 'a+b/c',
         document: Uint8List.fromList([0xFB, 0xFF, 0xBF]),
         format: SignatureFormat.cades,
@@ -147,12 +153,14 @@ void main() {
 
     test('post-sign differs from pre-sign by op and the session', () {
       final body = TriphaseRequests.postSign(
-        certificateBase64: certificate,
-        document: document,
+        TriphaseRequests.common(
+          certificateBase64: certificate,
+          document: document,
+          format: SignatureFormat.xades,
+          algorithm: SignatureAlgorithm.sha512withRsa,
+          extraParams: '',
+        ),
         session: '<xml/>',
-        format: SignatureFormat.xades,
-        algorithm: SignatureAlgorithm.sha512withRsa,
-        extraParams: '',
       );
       expect(body, startsWith('op=post&cop=sign'));
       expect(body, contains('format=xades'));
@@ -223,9 +231,7 @@ void main() {
   group('session', () {
     test('decodes the payload rather than handing back its base64', () {
       final payload = utf8.encode('sign me');
-      final session = TriphaseSession.parse(
-        sessionXml(base64.encode(payload)),
-      );
+      final session = TriphaseSession.parse(sessionXml(base64.encode(payload)));
       expect(session.payloadToSign, payload);
     });
 
@@ -344,7 +350,8 @@ void main() {
     test('the signature reaches the service in the session', () async {
       final fake = fakeService(
         preResponse: sessionXml(base64.encode(utf8.encode('x'))),
-        postResponse: 'OK NEWID='
+        postResponse:
+            'OK NEWID='
             '${base64Url.encode(utf8.encode('done')).replaceAll('=', '')}',
       );
 
@@ -364,7 +371,8 @@ void main() {
     test('the private key is used exactly once', () async {
       final fake = fakeService(
         preResponse: sessionXml(base64.encode(utf8.encode('x'))),
-        postResponse: 'OK NEWID='
+        postResponse:
+            'OK NEWID='
             '${base64Url.encode(utf8.encode('d')).replaceAll('=', '')}',
       );
       var calls = 0;
@@ -388,12 +396,7 @@ void main() {
           const TriphaseResponse(statusCode: 500, body: 'boom');
 
       await expectLater(
-        TriphaseClient(transport: transport).preSign(
-          document: document,
-          certificateBase64: certificate,
-          format: SignatureFormat.cades,
-          algorithm: SignatureAlgorithm.sha256withRsa,
-        ),
+        exchange(transport).preSign(),
         throwsA(
           isA<TriphaseServiceException>()
               .having((e) => e.statusCode, 'statusCode', 500)
@@ -409,12 +412,7 @@ void main() {
           const TriphaseResponse(statusCode: 200, body: 'ERR-06: bad document');
 
       await expectLater(
-        TriphaseClient(transport: transport).preSign(
-          document: document,
-          certificateBase64: certificate,
-          format: SignatureFormat.cades,
-          algorithm: SignatureAlgorithm.sha256withRsa,
-        ),
+        exchange(transport).preSign(),
         throwsA(isA<TriphaseServiceException>()),
       );
     });
@@ -424,12 +422,7 @@ void main() {
           throw const SocketExceptionStub();
 
       await expectLater(
-        TriphaseClient(transport: transport).preSign(
-          document: document,
-          certificateBase64: certificate,
-          format: SignatureFormat.cades,
-          algorithm: SignatureAlgorithm.sha256withRsa,
-        ),
+        exchange(transport).preSign(),
         throwsA(isA<TriphaseTransportException>()),
       );
     });
@@ -439,34 +432,18 @@ void main() {
           const TriphaseResponse(statusCode: 200, body: '');
 
       await expectLater(
-        TriphaseClient(transport: transport).preSign(
-          document: document,
-          certificateBase64: certificate,
-          format: SignatureFormat.cades,
-          algorithm: SignatureAlgorithm.sha256withRsa,
-        ),
+        exchange(transport).preSign(),
         throwsA(isA<TriphaseProtocolException>()),
       );
     });
 
     test('post-sign refuses a session that was never signed', () async {
       final fake = fakeService(preResponse: sessionXml(base64.encode([1])));
-      final client = TriphaseClient(transport: fake.transport);
-      final session = await client.preSign(
-        document: document,
-        certificateBase64: certificate,
-        format: SignatureFormat.cades,
-        algorithm: SignatureAlgorithm.sha256withRsa,
-      );
+      final client = exchange(fake.transport);
+      final session = await client.preSign();
 
       await expectLater(
-        client.postSign(
-          document: document,
-          certificateBase64: certificate,
-          session: session,
-          format: SignatureFormat.cades,
-          algorithm: SignatureAlgorithm.sha256withRsa,
-        ),
+        client.postSign(session),
         throwsA(isA<TriphaseProtocolException>()),
       );
     });

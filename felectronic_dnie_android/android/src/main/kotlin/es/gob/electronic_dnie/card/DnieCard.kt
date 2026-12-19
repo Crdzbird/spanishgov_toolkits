@@ -4,12 +4,11 @@ import android.nfc.Tag
 import android.nfc.tech.IsoDep
 import android.nfc.tech.NfcB
 import es.gob.electronic_dnie.DnieCardProbeMessage
+import es.gob.electronic_dnie.cades.CadesSigner
 import es.gob.electronic_dnie.managers.DNIeReaderManager
 import es.gob.electronic_dnie.managers.DataSignerManager
 import es.gob.electronic_dnie.model.DniSignerResponse
-import es.gob.electronic_dnie.triphase.adesp_signer.TriPhaseSignerManager
 import es.gob.electronic_dnie.utils.DSNotDNIeException
-import kotlinx.coroutines.flow.first
 import org.bouncycastle.util.encoders.Base64
 
 /** The operations on a DNIe already held to the phone. All of them block. */
@@ -28,13 +27,8 @@ class DnieCard(private val tag: Tag) {
             .getOrThrow()
 
     /** Signs [data] as CAdES through the remote three-phase service. */
-    suspend fun signCades(data: ByteArray, credentials: CardCredentials): DniSignerResponse {
-        val keyEntry = reader.readKeyEntry(tag, credentials)
-        return TriPhaseSignerManager(isDebug = false)
-            .triPhaseSign(data = data, certChain = keyEntry.certificateChain, keyEntry = keyEntry)
-            .first()
-            .getOrThrow()
-    }
+    suspend fun signCades(data: ByteArray, credentials: CardCredentials): DniSignerResponse =
+        CadesSigner().sign(data, reader.readKeyEntry(tag, credentials))
 
     /** Reads the certificate, with no signature in the answer. */
     fun readCertificate(credentials: CardCredentials): DniSignerResponse =
