@@ -1,8 +1,6 @@
 package es.gob.electronic_dnie.managers
 
 import es.gob.electronic_dnie.utils.DSSigningException
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import org.bouncycastle.asn1.x500.X500Name
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
 import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
@@ -45,9 +43,8 @@ class DataSignerManagerTest {
 
     private val challenge = "one-time server challenge".toByteArray()
 
-    private fun sign(algorithm: String = DataSignerManager.DNIE_ALGORITHM) = runBlocking {
-        DataSignerManager().signData(challenge, keyEntry, algorithm).first()
-    }
+    private fun sign(algorithm: String = DataSignerManager.DNIE_ALGORITHM) =
+        DataSignerManager().signDataWithPrivateKey(challenge, keyEntry, algorithm)
 
     @Test
     fun `sign answers a raw PKCS1 v1_5 SHA-512 signature that verifies`() {

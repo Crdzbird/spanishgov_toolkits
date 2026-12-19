@@ -127,24 +127,20 @@ EsGobJmulticardJmcLogger *create_EsGobJmulticardJmcLogger_init() {
 
 void EsGobJmulticardJmcLogger_warningWithNSString_(NSString *msg) {
   EsGobJmulticardJmcLogger_initialize();
-  [[NSNotificationCenter defaultCenter] postNotificationName:@"dni.logger" object: nil userInfo: @{@"warning": msg}];
   [((JavaUtilLoggingLogger *) nil_chk(EsGobJmulticardJmcLogger_LOGGER)) warningWithNSString:msg];
 }
 
 void EsGobJmulticardJmcLogger_severeWithNSString_(NSString *msg) {
   EsGobJmulticardJmcLogger_initialize();
-  [[NSNotificationCenter defaultCenter] postNotificationName:@"dni.logger" object: nil userInfo: @{@"error": msg}];
   [((JavaUtilLoggingLogger *) nil_chk(EsGobJmulticardJmcLogger_LOGGER)) severeWithNSString:msg];
 }
 
 void EsGobJmulticardJmcLogger_infoWithNSString_(NSString *msg) {
   EsGobJmulticardJmcLogger_initialize();
-  [[NSNotificationCenter defaultCenter] postNotificationName:@"dni.logger" object: nil userInfo: @{@"info": msg}];
   [((JavaUtilLoggingLogger *) nil_chk(EsGobJmulticardJmcLogger_LOGGER)) infoWithNSString:msg];
 }
 
 void EsGobJmulticardJmcLogger_debugWithNSString_(NSString *msg) {
-  [[NSNotificationCenter defaultCenter] postNotificationName:@"dni.logger" object: nil userInfo: @{@"debug": msg}];
   EsGobJmulticardJmcLogger_initialize();
 }
 

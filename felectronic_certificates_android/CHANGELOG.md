@@ -7,6 +7,7 @@
   Plugin, so apps stop warning about it and keep building once Flutter
   refuses plugins that apply it. Apps with built-in Kotlin on or off both
   build.
+- `kotlin-stdlib` matches the Kotlin compiler, 2.4.20.
 
 ## 1.0.0
 

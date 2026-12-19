@@ -218,187 +218,6 @@ class DnieCardProbeMessage {
   }
 }
 
-/// Parsed X.509 certificate details from the DNIe.
-class DnieCertificateDetailsMessage {
-  DnieCertificateDetailsMessage({
-    required this.subjectCommonName,
-    required this.subjectSerialNumber,
-    required this.issuerCommonName,
-    required this.issuerOrganization,
-    required this.notValidBefore,
-    required this.notValidAfter,
-    required this.serialNumber,
-    required this.isCurrentlyValid,
-  });
-
-  /// Subject common name (e.g. "APELLIDO1 APELLIDO2, NOMBRE (FIRMA)").
-  String subjectCommonName;
-
-  /// Subject serial number (NIF, e.g. "12345678Z").
-  String subjectSerialNumber;
-
-  /// Issuer common name.
-  String issuerCommonName;
-
-  /// Issuer organization.
-  String issuerOrganization;
-
-  /// Certificate validity start as epoch milliseconds.
-  int notValidBefore;
-
-  /// Certificate validity end as epoch milliseconds.
-  int notValidAfter;
-
-  /// Certificate serial number as hex string.
-  String serialNumber;
-
-  /// Whether the certificate is currently valid.
-  bool isCurrentlyValid;
-
-  List<Object?> _toList() {
-    return <Object?>[
-      subjectCommonName,
-      subjectSerialNumber,
-      issuerCommonName,
-      issuerOrganization,
-      notValidBefore,
-      notValidAfter,
-      serialNumber,
-      isCurrentlyValid,
-    ];
-  }
-
-  Object encode() {
-    return _toList();
-  }
-
-  static DnieCertificateDetailsMessage decode(Object result) {
-    result as List<Object?>;
-    return DnieCertificateDetailsMessage(
-      subjectCommonName: result[0]! as String,
-      subjectSerialNumber: result[1]! as String,
-      issuerCommonName: result[2]! as String,
-      issuerOrganization: result[3]! as String,
-      notValidBefore: result[4]! as int,
-      notValidAfter: result[5]! as int,
-      serialNumber: result[6]! as String,
-      isCurrentlyValid: result[7]! as bool,
-    );
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  bool operator ==(Object other) {
-    if (other is! DnieCertificateDetailsMessage ||
-        other.runtimeType != runtimeType) {
-      return false;
-    }
-    if (identical(this, other)) {
-      return true;
-    }
-    return _deepEquals(subjectCommonName, other.subjectCommonName) &&
-        _deepEquals(subjectSerialNumber, other.subjectSerialNumber) &&
-        _deepEquals(issuerCommonName, other.issuerCommonName) &&
-        _deepEquals(issuerOrganization, other.issuerOrganization) &&
-        _deepEquals(notValidBefore, other.notValidBefore) &&
-        _deepEquals(notValidAfter, other.notValidAfter) &&
-        _deepEquals(serialNumber, other.serialNumber) &&
-        _deepEquals(isCurrentlyValid, other.isCurrentlyValid);
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
-
-  @override
-  String toString() {
-    return 'DnieCertificateDetailsMessage(subjectCommonName: $subjectCommonName, subjectSerialNumber: $subjectSerialNumber, issuerCommonName: $issuerCommonName, issuerOrganization: $issuerOrganization, notValidBefore: $notValidBefore, notValidAfter: $notValidAfter, serialNumber: $serialNumber, isCurrentlyValid: $isCurrentlyValid)';
-  }
-}
-
-/// Personal data extracted from the DNIe certificate subject DN.
-class DniePersonalDataMessage {
-  DniePersonalDataMessage({
-    required this.fullName,
-    required this.givenName,
-    required this.surnames,
-    required this.nif,
-    required this.country,
-    required this.certificateType,
-  });
-
-  /// Full name (given name + surnames).
-  String fullName;
-
-  /// Given name / first name.
-  String givenName;
-
-  /// Surnames (first + second).
-  String surnames;
-
-  /// NIF (Numero de Identificacion Fiscal).
-  String nif;
-
-  /// Country code (e.g. "ES").
-  String country;
-
-  /// Certificate type (e.g. "FIRMA", "AUTENTICACION").
-  String certificateType;
-
-  List<Object?> _toList() {
-    return <Object?>[
-      fullName,
-      givenName,
-      surnames,
-      nif,
-      country,
-      certificateType,
-    ];
-  }
-
-  Object encode() {
-    return _toList();
-  }
-
-  static DniePersonalDataMessage decode(Object result) {
-    result as List<Object?>;
-    return DniePersonalDataMessage(
-      fullName: result[0]! as String,
-      givenName: result[1]! as String,
-      surnames: result[2]! as String,
-      nif: result[3]! as String,
-      country: result[4]! as String,
-      certificateType: result[5]! as String,
-    );
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  bool operator ==(Object other) {
-    if (other is! DniePersonalDataMessage || other.runtimeType != runtimeType) {
-      return false;
-    }
-    if (identical(this, other)) {
-      return true;
-    }
-    return _deepEquals(fullName, other.fullName) &&
-        _deepEquals(givenName, other.givenName) &&
-        _deepEquals(surnames, other.surnames) &&
-        _deepEquals(nif, other.nif) &&
-        _deepEquals(country, other.country) &&
-        _deepEquals(certificateType, other.certificateType);
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
-
-  @override
-  String toString() {
-    return 'DniePersonalDataMessage(fullName: $fullName, givenName: $givenName, surnames: $surnames, nif: $nif, country: $country, certificateType: $certificateType)';
-  }
-}
-
 /// NFC hardware status of the device.
 class DnieNfcStatusMessage {
   DnieNfcStatusMessage({
@@ -467,14 +286,8 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is DnieCardProbeMessage) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    } else if (value is DnieCertificateDetailsMessage) {
-      buffer.putUint8(131);
-      writeValue(buffer, value.encode());
-    } else if (value is DniePersonalDataMessage) {
-      buffer.putUint8(132);
-      writeValue(buffer, value.encode());
     } else if (value is DnieNfcStatusMessage) {
-      buffer.putUint8(133);
+      buffer.putUint8(131);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -489,10 +302,6 @@ class _PigeonCodec extends StandardMessageCodec {
       case 130:
         return DnieCardProbeMessage.decode(readValue(buffer)!);
       case 131:
-        return DnieCertificateDetailsMessage.decode(readValue(buffer)!);
-      case 132:
-        return DniePersonalDataMessage.decode(readValue(buffer)!);
-      case 133:
         return DnieNfcStatusMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -653,65 +462,8 @@ class FelectronicDnieHostApi {
     return pigeonVar_replyValue! as DnieCardProbeMessage;
   }
 
-  /// Reads and parses X.509 certificate details from the DNIe.
-  ///
-  /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-  Future<DnieCertificateDetailsMessage> readCertificateDetails(
-    String can,
-    String pin,
-    int timeout,
-    String certificateType,
-  ) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.readCertificateDetails$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[can, pin, timeout, certificateType],
-    );
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
-    return pigeonVar_replyValue! as DnieCertificateDetailsMessage;
-  }
-
-  /// Reads personal data from the DNIe certificate subject DN.
-  ///
-  /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-  Future<DniePersonalDataMessage> readPersonalData(
-    String can,
-    String pin,
-    int timeout,
-    String certificateType,
-  ) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.readPersonalData$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[can, pin, timeout, certificateType],
-    );
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: false,
-    );
-    return pigeonVar_replyValue! as DniePersonalDataMessage;
-  }
-
-  /// Verifies PIN and CAN credentials without signing.
+  /// Presents the PIN to the card without signing. A wrong one uses up an
+  /// attempt.
   ///
   /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
   Future<void> verifyPin(

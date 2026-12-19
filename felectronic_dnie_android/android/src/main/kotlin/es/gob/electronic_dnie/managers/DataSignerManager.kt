@@ -3,8 +3,6 @@ package es.gob.electronic_dnie.managers
 import es.gob.electronic_dnie.model.DniSignerResponse
 import es.gob.electronic_dnie.utils.DSSigningException
 import es.gob.electronic_dnie.utils.toFNMTException
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import org.bouncycastle.util.encoders.Base64
 import java.security.KeyStore
 import java.security.Signature
@@ -28,14 +26,6 @@ private val algorithms = listOf(
  * with line breaks.
  */
 class DataSignerManager {
-    suspend fun signData(
-        data: ByteArray,
-        keyEntry: KeyStore.PrivateKeyEntry,
-        algKey: String
-    ): Flow<Result<DniSignerResponse>> = flow {
-        emit(signDataWithPrivateKey(data = data, keyEntry = keyEntry, algKey = algKey))
-    }
-
     fun signDataWithPrivateKey(
         data: ByteArray,
         keyEntry: KeyStore.PrivateKeyEntry,

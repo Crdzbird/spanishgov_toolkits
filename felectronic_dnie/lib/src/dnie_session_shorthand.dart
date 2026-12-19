@@ -26,7 +26,7 @@ extension DnieSessionShorthand on DnieSession {
   /// This session's credentials, using the signing certificate.
   DnieSession get signing => withCertificate(DnieCertificateType.sign);
 
-  /// Reads personal data and certificate details, in two NFC reads.
+  /// Reads personal data and certificate details, in one NFC read.
   Future<DnieIdentity> readFullIdentity() => workflows.readFullIdentity(
     can: _can,
     pin: _pin,

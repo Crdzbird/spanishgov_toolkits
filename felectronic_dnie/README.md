@@ -102,6 +102,7 @@ if (!nfc.isReady) print(nfc.statusMessage);
 final probe = await probeCard();
 print('Is a DNIe: ${probe.isValidDnie}');
 
+// A wrong PIN uses up one of the attempts the card allows before it locks.
 await verifyPin(can: '123456', pin: 'mySecurePin');
 
 final signed = await sign(
@@ -114,8 +115,8 @@ final signed = await sign(
 ```
 
 `timeout` is how long to wait for the card; it defaults to `dnieDefaultTimeout`
-(30 seconds). Android clamps it to between 3 and 30 seconds, and iOS does not
-use it, because Core NFC ends every session after 60 seconds on its own.
+(30 seconds) and is kept to between 3 and 30 seconds. Once a card is found it no
+longer applies, so a slow signature is never cut off.
 
 ### What `sign` returns
 
@@ -167,8 +168,8 @@ final result = await probeAndSign(
 ```
 
 `checkReadiness` never throws a `DnieError`; it stops at the first step that
-fails and reports it in `readiness.error`. `readFullIdentity` takes two reads
-of the card.
+fails and reports it in `readiness.error`. It presents the PIN to the card, so a
+wrong one uses up an attempt. `readFullIdentity` reads the card once.
 
 ### Validators and shorthand
 
@@ -240,6 +241,10 @@ try {
   what `sign` returned before.
 - `SignedData.certificate` is standard Base64 on iOS too; it used to be
   URL-safe Base64 there.
+- `verifyPin`, `DnieSession.verifyCredentials` and `checkReadiness` make the
+  card check the PIN. They used to accept any PIN. A wrong one now throws
+  `DnieWrongPinError` and uses up one of the attempts the card allows before it
+  locks, so do not call them in a loop.
 - Two new `DnieError` subclasses, `DnieNfcUnavailableError` and
   `DnieUnsupportedError`. An exhaustive `switch` over `DnieError` needs cases
   for them. With NFC switched off, Android used to wait for the timeout and

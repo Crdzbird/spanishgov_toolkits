@@ -1,0 +1,110 @@
+# Improvement plan
+
+What changes, in what order, and what it is worth against the code as it stood
+on 2026-12-19 (`52b2f2d`). Each phase is one branch and one pull request, and
+is merged only with its tests passed on an Android emulator and an iOS
+simulator and with CI green.
+
+## Where we started
+
+Measured on release builds of an empty Flutter 3.50 app, with and without
+`felectronic_dnie`:
+
+| | Empty app | With the plugin | Cost |
+|---|---|---|---|
+| Android, arm64 APK | 15.0 MB | 16.3 MB | 1.3 MB |
+| iOS, app bundle | 14.0 MB | 101.4 MB | 87.4 MB |
+
+On iOS the transpiled Java runtime is linked twice: its 2,882 classes are in
+the app binary and again in the plugin framework.
+
+The analysis was meant to find slow code. It mostly found wrong code, so
+correctness comes first.
+
+## Phases
+
+| | Phase | What it fixes | Status |
+|---|---|---|---|
+| 1 | DNIe correctness | PIN check, release builds, lost errors, leaked keys | Done |
+| 2 | Toolchain and CI | Dependencies, native SDK levels, native tests in CI | Planned |
+| 3 | Certificates | Signing with the wrong key, false import results, duplicated classes | Planned |
+| 4 | X.509 | Dropped extensions, accents, quadratic integers | Planned |
+| 5 | Cl@ve | Lost sessions, polling, repeated discovery | Planned |
+| 6 | Three-phase signing | Silent failures, memory, the second Kotlin implementation | Planned |
+| 7 | iOS size | One copy of the runtime | Planned |
+| 8 | Web and desktop | Which packages can run there, and making them do it | Planned |
+| 9 | Benchmark | Against the published versions and other libraries | Planned |
+
+### 1. DNIe correctness
+
+| Before | After |
+|---|---|
+| `verifyPin` accepted any PIN on both platforms: it read the certificate, which needs only the CAN | The card checks the PIN |
+| No Android release build could read a DNIe: R8 removed the key store classes, which jmulticard names in strings | The plugin ships the rule that keeps them |
+| Android error codes were class names, which R8 renames | Codes are spelled out |
+| iOS dropped every native error, so a wrong PIN, a timeout or a dismissed sheet left Dart waiting forever | One reply per operation, whatever ends it |
+| iOS broadcast the card's session keys and decrypted traffic to the whole app; Android logged the traffic in release builds | Neither does |
+| Names lost their given name and the NIF came back empty on Android; iOS left out the issuer and the validity | Both decoded once, in Dart, from the certificate |
+| `readFullIdentity` read the card twice | It reads it once |
+| iOS ignored `timeout` | It keeps to it, with the same bounds as Android |
+| `kotlin-stdlib` 2.1.0 under a 2.4.20 compiler broke coroutine cancellation when debugging | The same version |
+
+### 2. Toolchain and CI
+
+Run the Kotlin and Swift tests in CI, which runs neither today. Take the four
+open Dependabot updates. Compile against the current Android SDK, update
+BouncyCastle and coroutines, and drop the dependencies nothing uses. Move to
+the current majors of `flutter_appauth`, `flutter_secure_storage`, `xml` and
+Pigeon.
+
+### 3. Certificates
+
+Sign with the certificate the caller chose, by serial number: Android prefers
+its last picked one, and a session can sign with one key and send the chain of
+another. Report a cancelled import as cancelled. Replace the two identical
+platform classes with one shared class, as the DNIe packages already do.
+
+### 4. X.509
+
+Read certificates with unique identifiers, which lose all their extensions
+today. Decode Latin-1 names and large object identifiers. Decode integers in
+linear time: a 256 KB serial number takes 8.6 seconds. Split the three files
+over 100 lines.
+
+### 5. Cl@ve
+
+Keep the refresh token the server rotates, refresh once when several calls ask
+at the same time, and log out only when the server says the session is over.
+Keep polling through a dropped connection. Reuse the discovery document.
+Split the 487-line repository.
+
+### 6. Three-phase signing
+
+Fail, rather than return an empty signature, when the service answers with
+nothing. Encode the document once: a 20 MB one needs 368 MB today.
+
+### 7. iOS size
+
+Link the Java runtime once, which should remove about a third of the app.
+
+### 8. Web and desktop
+
+`felectronic_x509` and `felectronic_triphase` already compile for the web.
+`felectronic_clave` needs its one `dart:io` import removed. Reading a DNIe
+needs NFC, so it stays on Android and iOS.
+
+### 9. Benchmark
+
+Compare certificate parsing and token decoding with other libraries, and
+everything that runs without a card with the published versions.
+
+## What only a card can prove
+
+No test here has read a DNIe with its CAN and PIN. Emulators and simulators
+have no NFC, so the card protocol, the PIN check and signing are tested up to
+the point where the card would answer, and no further. Try these on a phone
+before relying on a release:
+
+- `verifyPin` with the right PIN, and once with a wrong one. A wrong PIN uses
+  up an attempt, and the card locks after three.
+- `sign` and `readFullIdentity` on both platforms, in a release build.

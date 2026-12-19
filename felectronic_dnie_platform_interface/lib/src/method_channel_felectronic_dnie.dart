@@ -2,10 +2,9 @@ import 'dart:typed_data';
 
 import 'package:felectronic_dnie_platform_interface/felectronic_dnie_platform_interface.dart';
 import 'package:felectronic_dnie_platform_interface/src/mappers/card_probe_message_mapper.dart';
-import 'package:felectronic_dnie_platform_interface/src/mappers/certificate_details_message_mapper.dart';
+import 'package:felectronic_dnie_platform_interface/src/mappers/dnie_certificate_mapper.dart';
 import 'package:felectronic_dnie_platform_interface/src/mappers/dnie_error_mapping.dart';
 import 'package:felectronic_dnie_platform_interface/src/mappers/nfc_status_message_mapper.dart';
-import 'package:felectronic_dnie_platform_interface/src/mappers/personal_data_message_mapper.dart';
 import 'package:felectronic_dnie_platform_interface/src/mappers/signed_data_future_mapper.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
@@ -62,15 +61,12 @@ class MethodChannelFelectronicDnie extends FelectronicDniePlatform {
     required String pin,
     Duration timeout = dnieDefaultTimeout,
     DnieCertificateType certificateType = DnieCertificateType.sign,
-  }) => api
-      .readCertificateDetails(
-        can,
-        pin,
-        timeout.inSeconds,
-        certificateType.value,
-      )
-      .then((m) => m.toModel())
-      .mapDnieErrors();
+  }) => readCertificate(
+    can: can,
+    pin: pin,
+    timeout: timeout,
+    certificateType: certificateType,
+  ).toCertificate().then((certificate) => certificate.toCertificateInfo());
 
   @override
   Future<PersonalData> readPersonalData({
@@ -78,10 +74,12 @@ class MethodChannelFelectronicDnie extends FelectronicDniePlatform {
     required String pin,
     Duration timeout = dnieDefaultTimeout,
     DnieCertificateType certificateType = DnieCertificateType.sign,
-  }) => api
-      .readPersonalData(can, pin, timeout.inSeconds, certificateType.value)
-      .then((m) => m.toModel())
-      .mapDnieErrors();
+  }) => readCertificate(
+    can: can,
+    pin: pin,
+    timeout: timeout,
+    certificateType: certificateType,
+  ).toCertificate().then((certificate) => certificate.toPersonalData());
 
   @override
   Future<void> verifyPin({

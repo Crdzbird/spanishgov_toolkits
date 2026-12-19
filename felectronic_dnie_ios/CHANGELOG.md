@@ -11,8 +11,25 @@
 - NFC missing, or an iOS version without tag reading, fails with
   `DSNfcUnavailableException` (`DnieNfcUnavailableError`) instead of
   `DnieProviderError`.
+- `verifyPin` presents the PIN to the card. It used to read the certificate,
+  which needs only the CAN, and accept any PIN.
+
+### Changed
+
+- `timeout` is respected, kept to between 3 and 30 seconds as on Android. It
+  used to be ignored.
+- Commands reach the card exactly as jmulticard wrote them, and it handles every
+  status word itself, as on Android.
 
 ### Fixed
+
+- Native errors never reached Dart, so a wrong PIN, a timeout, a dismissed NFC
+  sheet or a missing entitlement left the call waiting forever. Every operation
+  now answers exactly once.
+- A wrong CAN is reported as `DnieWrongCanError`, not as an unknown error.
+- The card's session keys and decrypted traffic were posted to
+  `NotificationCenter`, where any code in the app could read them. Nothing is
+  posted or logged now.
 
 - `SignedData.certificate` from `sign` and `readCertificate` was URL-safe
   Base64. It is standard Base64, as on Android, which also lets

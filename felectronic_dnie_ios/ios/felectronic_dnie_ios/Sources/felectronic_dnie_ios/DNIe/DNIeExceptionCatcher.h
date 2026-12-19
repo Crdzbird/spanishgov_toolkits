@@ -2,6 +2,13 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// The `userInfo` key with the names of the exception and its causes, as an
+/// array of strings, outermost first.
+FOUNDATION_EXPORT NSString *const DNIeExceptionCausesKey;
+
+/// The `userInfo` key with the PIN attempts left, when the card said so.
+FOUNDATION_EXPORT NSString *const DNIeExceptionRetriesKey;
+
 /// Bridges Objective-C NSException handling to Swift.
 ///
 /// J2ObjC-generated code throws NSException (not NSError).
@@ -23,7 +30,8 @@ NS_ASSUME_NONNULL_BEGIN
 ///       return — so the call sites' `let success = ...tryBlock(_:error:)`
 ///       failed with "extra argument 'error' in call".
 + (BOOL)tryBlock:(void(NS_NOESCAPE ^)(void))tryBlock
-           error:(NSError *_Nullable *_Nullable)error NS_SWIFT_NOTHROW;
+           error:(NSError *_Nullable *_Nullable)error
+    NS_SWIFT_NOTHROW;
 
 @end
 

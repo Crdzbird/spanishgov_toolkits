@@ -70,7 +70,10 @@ Future<PersonalData> readPersonalData({
   certificateType: certificateType,
 );
 
-/// Verifies PIN and CAN credentials without signing.
+/// Presents the CAN and PIN to the card without signing.
+///
+/// This is a real attempt: a wrong PIN throws [DnieWrongPinError] and uses up
+/// one of the few the card allows before it locks.
 Future<void> verifyPin({
   required String can,
   required String pin,

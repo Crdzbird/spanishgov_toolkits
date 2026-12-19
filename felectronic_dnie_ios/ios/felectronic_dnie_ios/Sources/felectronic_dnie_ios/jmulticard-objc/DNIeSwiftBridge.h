@@ -15,8 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Objective-C access to the two jmulticard entry points Swift cannot import.
 ///
 /// `-[Dnie getCertificateWithNSString:]` and
-/// `+[DnieFactory getDnieWith...:withBoolean:]` are declared normally and are
-/// callable from Objective-C, but Swift's importer does not expose them: it
+/// `-[Dnie getPrivateKeyWithNSString:]` are declared normally and are callable from Objective-C, but Swift's importer does not expose them: it
 /// reports "has no member". Everything obvious was ruled out — the types
 /// import in isolation, the superclass chain is complete up to NSObject,
 /// inheritance works (`getCardName` imports, renamed to `getName`), the
@@ -49,16 +48,6 @@ NS_ASSUME_NONNULL_BEGIN
     privateKeyFromDnie:(EsGobJmulticardCardDnieDnie *)dnie
                  alias:(NSString *)alias
     NS_SWIFT_NAME(privateKey(fromDnie:alias:));
-
-/// Wraps the five-argument
-/// `+[EsGobJmulticardCardDnieDnieFactory getDnieWith...:withBoolean:]`.
-+ (nullable EsGobJmulticardCardDnieDnie *)
-    dnieWithConnection:(id<EsGobJmulticardConnectionApduConnection>)connection
-      passwordCallback:(nullable JavaxSecurityAuthCallbackPasswordCallback *)passwordCallback
-          cryptoHelper:(EsGobJmulticardCryptoHelper *)cryptoHelper
-       callbackHandler:(id<JavaxSecurityAuthCallbackCallbackHandler>)callbackHandler
-     includeCloneCards:(BOOL)includeCloneCards
-    NS_SWIFT_NAME(dnie(connection:passwordCallback:cryptoHelper:callbackHandler:includeCloneCards:));
 
 @end
 

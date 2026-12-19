@@ -13,6 +13,19 @@
 - `DnieNfcUnavailableError` (code `DSNfcUnavailableException`) and
   `DnieUnsupportedError` (code `DSUnsupportedException`) join the sealed
   `DnieError`, so exhaustive switches need two more cases.
+- `readCertificateDetails` and `readPersonalData` leave the Pigeon host API,
+  with their messages. `MethodChannelFelectronicDnie` reads the certificate and
+  decodes it with `felectronic_x509`, so both platforms answer alike.
+
+### Added
+
+- `DnieCertificateX`: `toCertificateInfo()`, `toPersonalData()` and `nif` on an
+  `X509Certificate`.
+
+### Fixed
+
+- `PersonalData` keeps the given name and the NIF, which Android lost, and
+  `CertificateInfo` has the issuer and the validity, which iOS left out.
 
 ### Changed
 
