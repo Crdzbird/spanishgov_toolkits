@@ -6,7 +6,7 @@ import 'package:felectronic_x509/felectronic_x509.dart';
 extension DeviceCertificateX on DeviceCertificate {
   /// Whether the certificate has expired.
   ///
-  /// `false` when [DeviceCertificate.expirationDate] is `null` — an unknown
+  /// `false` when [DeviceCertificate.expirationDate] is `null`: an unknown
   /// expiry is not evidence of expiry. Check [hasKnownExpiry] when the
   /// distinction matters.
   bool get isExpired {
@@ -41,7 +41,7 @@ extension DeviceCertificateX on DeviceCertificate {
   /// Human-readable usage summary (e.g. "Signing, Authentication").
   String get usageSummary => usages.map((u) => u.label).join(', ');
 
-  /// Display name — alias if set, otherwise holder name.
+  /// Display name: alias if set, otherwise holder name.
   String get displayName => alias ?? holderName;
 
   /// Human-readable expiry status.

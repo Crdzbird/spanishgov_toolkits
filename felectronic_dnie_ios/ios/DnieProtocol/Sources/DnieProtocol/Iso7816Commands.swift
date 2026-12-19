@@ -4,8 +4,8 @@ import Foundation
 ///
 /// Each instruction byte and parameter is transcribed from the corresponding
 /// class in `jmulticard-objc/es/gob/jmulticard/apdu/iso7816four/`. The Java
-/// declares them as signed bytes, so the transpiled constants appear negative
-/// — `INS_GET_CHALLENGE = -124` is `0x84`, `INS_GET_RESPONSE = -64` is `0xC0`,
+/// declares them as signed bytes, so the transpiled constants appear negative:
+/// `INS_GET_CHALLENGE = -124` is `0x84`, `INS_GET_RESPONSE = -64` is `0xC0`,
 /// `INS_SELECT_FILE = -92` is `0xA4`. The unsigned values are used here and
 /// asserted in the tests.
 public enum Iso7816 {
@@ -23,7 +23,7 @@ public enum Iso7816 {
   /// `GetChallengeApduCommand.DEFAULT_LE`
   public static let defaultChallengeLength = 8
 
-  /// GET CHALLENGE — asks the card for `length` random bytes.
+  /// GET CHALLENGE: asks the card for `length` random bytes.
   ///
   /// jmulticard: `cla, INS_GET_CHALLENGE, 0x00, 0x00, null, Integer(numBytes)`.
   public static func getChallenge(
@@ -33,7 +33,7 @@ public enum Iso7816 {
     CommandApdu(cla: cla, ins: Ins.getChallenge, p1: 0x00, p2: 0x00, data: nil, le: length)
   }
 
-  /// GET RESPONSE — retrieves `length` bytes the card reported as pending,
+  /// GET RESPONSE: retrieves `length` bytes the card reported as pending,
   /// typically after a `61 xx` status word.
   ///
   /// jmulticard: `cla, INS_GET_RESPONSE, 0x00, 0x00, null, Integer(le)`.
@@ -44,7 +44,7 @@ public enum Iso7816 {
   /// SELECT FILE by identifier.
   ///
   /// jmulticard: `cla, INS_SELECT_FILE, SELECT_BY_ID (0x00), SEARCH_FIRST
-  /// (0x00), fileId, null` — note it sends no `Le`.
+  /// (0x00), fileId, null`: note it sends no `Le`.
   public static func selectFileById(cla: UInt8, fileId: [UInt8]) -> CommandApdu {
     CommandApdu(cla: cla, ins: Ins.selectFile, p1: 0x00, p2: 0x00, data: fileId, le: nil)
   }

@@ -10,12 +10,10 @@ export 'package:felectronic_clave/src/network/clave_key_values.dart';
 export 'package:felectronic_clave/src/network/clave_network_exception.dart';
 
 /// {@template clave_http_client}
-/// HTTP client for the Cl@ve REST endpoints.
+/// HTTP client for the Cl@ve REST endpoints, which login itself does not use.
 ///
-/// Login itself goes through `flutter_appauth`.
-///
-/// Throws `ClaveApiException` when the server answers with a failure, and
-/// `ClaveNetworkException` when it does not answer within [timeout].
+/// Throws `ClaveApiException` if the server answers with a failure, and
+/// `ClaveNetworkException` if it does not answer within [timeout].
 /// {@endtemplate}
 class ClaveHttpClient {
   /// Creates a client over [client], giving each request [timeout].
@@ -28,13 +26,9 @@ class ClaveHttpClient {
 
   /// How long any single request may take.
   final Duration timeout;
-
   static const _form = {'Content-Type': 'application/x-www-form-urlencoded'};
 
-  /// Creates a Cl@ve Movil notification code.
-  ///
-  /// The credentials go in the headers here, and in the body of
-  /// [validateNotificationCode], which is another service.
+  /// Creates a Cl@ve Movil notification. The credentials go in the headers.
   Future<Map<String, dynamic>> createNotificationCode({
     required String url,
     required String clientId,
@@ -56,7 +50,7 @@ class ClaveHttpClient {
     ),
   );
 
-  /// Validates a Cl@ve Movil notification code (polls for user approval).
+  /// Asks whether the user approved a Cl@ve Movil notification.
   Future<Map<String, dynamic>> validateNotificationCode({
     required String url,
     required String clientId,

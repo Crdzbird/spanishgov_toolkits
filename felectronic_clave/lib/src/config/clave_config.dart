@@ -6,13 +6,12 @@ import 'package:flutter/foundation.dart';
 /// The gateway, client and options of a Cl@ve login.
 ///
 /// ```dart
-/// const realm = 'https://auth-api.redsara.es/auth/realms/...';
-/// final config = ClaveConfig(
-///   discoveryUrl: '$realm/.well-known/openid-configuration',
+/// const config = ClaveConfig(
+///   discoveryUrl: 'https://idp.example/.well-known/openid-configuration',
 ///   clientId: 'my-client-id',
 ///   redirectUri: 'com.example.app://login-callback',
-///   userInfoUrl: '$realm/protocol/openid-connect/userinfo',
-///   logoutUrl: '$realm/protocol/openid-connect/logout',
+///   userInfoUrl: 'https://idp.example/protocol/openid-connect/userinfo',
+///   logoutUrl: 'https://idp.example/protocol/openid-connect/logout',
 /// );
 /// ```
 /// {@endtemplate}
@@ -58,9 +57,7 @@ class ClaveConfig {
   /// OAuth 2.0 redirect URI (must match native app configuration).
   final String redirectUri;
 
-  /// OAuth 2.0 client secret, if the gateway registered the client with one.
-  ///
-  /// Anyone can extract it from an app. PKCE is what protects the login.
+  /// OAuth 2.0 client secret, if any. An app cannot keep it secret.
   final String? clientSecret;
 
   /// UserInfo endpoint for token validation.
@@ -75,7 +72,7 @@ class ClaveConfig {
   /// Authentication methods available to the user.
   final List<ClaveAuthMethod> enabledMethods;
 
-  /// Cl@ve Movil notification creation endpoint, if that method is enabled.
+  /// Cl@ve Movil creation endpoint, if that method is enabled.
   final String? claveMobileCreateUrl;
 
   /// Cl@ve Movil token validation endpoint, if that method is enabled.
@@ -93,11 +90,11 @@ class ClaveConfig {
 
   /// Whether to permit plain HTTP and untrusted certificates.
   ///
-  /// **Never enable this in a shipped build.** It is for test gateways with
-  /// self-signed certificates.
+  /// **Never enable this in a shipped build.** It is for test gateways.
   final bool allowInsecureConnections;
 
+  static const _discoveryPath = '/.well-known/openid-configuration';
+
   /// The OAuth issuer, which [discoveryUrl] is under.
-  String get issuerUrl =>
-      discoveryUrl.replaceAll('/.well-known/openid-configuration', '');
+  String get issuerUrl => discoveryUrl.replaceAll(_discoveryPath, '');
 }

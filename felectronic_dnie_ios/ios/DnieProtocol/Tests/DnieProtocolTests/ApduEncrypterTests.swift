@@ -10,7 +10,7 @@ import XCTest
 ///
 /// **Not verified here, and not verifiable without hardware:** that a real
 /// DNIe accepts any of it. The composition could be wrong in a way every test
-/// below still passes — a MAC computed over the right bytes in the wrong order
+/// below still passes: a MAC computed over the right bytes in the wrong order
 /// is self-consistent. The failure mode on a card is `66 88` and a dead
 /// channel, which is at least loud.
 final class ApduEncrypterTests: XCTestCase {
@@ -42,7 +42,7 @@ final class ApduEncrypterTests: XCTestCase {
 
   /// Vector produced by `openssl enc -des-ede3-cbc -iv 0 -nopad`.
   func testTripleDesCbcMatchesOpenssl() throws {
-    let key = bytes("0123456789abcdef23456789abcdef01")  // 16-byte two-key form
+    let key = bytes("0123456789abcdef23456789abcdef01")
     let plain = bytes("00112233445566778899aabbccddeeff")
     let cipher = try TripleDes.encrypt(plain, key: key)
     XCTAssertEqual(hex(cipher), "d54bd4eb46750cd1db7a4ddf3db7f216")
@@ -61,7 +61,7 @@ final class ApduEncrypterTests: XCTestCase {
     XCTAssertThrowsError(try TripleDes.expandKey([0x00]))
   }
 
-  /// Triple DES with all three subkeys equal is single DES — a property that
+  /// Triple DES with all three subkeys equal is single DES: a property that
   /// ties the two primitives together and would catch a key-ordering slip.
   func testTripleDesWithIdenticalKeysIsSingleDes() throws {
     let k = bytes("133457799bbcdff1")
@@ -80,7 +80,7 @@ final class ApduEncrypterTests: XCTestCase {
 
   // MARK: - ISO 7816-4 padding
 
-  /// Padding is always added — a block-aligned input gains a whole block.
+  /// Padding is always added: a block-aligned input gains a whole block.
   /// Without that the scheme would be ambiguous.
   func testAlignedInputStillGainsAFullBlock() {
     let aligned = [UInt8](repeating: 0xAA, count: 8)
@@ -91,7 +91,7 @@ final class ApduEncrypterTests: XCTestCase {
 
   func testPaddingRoundTrips() {
     for count in 0..<24 {
-      let original = (0..<count).map { UInt8($0 &+ 1) }  // no 0x00 bytes
+      let original = (0..<count).map { UInt8($0 &+ 1) }
       let padded = Iso7816Padding.add(original, blockSize: 8)
       XCTAssertEqual(padded.count % 8, 0)
       XCTAssertEqual(Iso7816Padding.remove(padded), original, "failed at \(count)")
@@ -113,7 +113,7 @@ final class ApduEncrypterTests: XCTestCase {
     XCTAssertEqual(Iso7816Padding.remove(allZeros), allZeros)
   }
 
-  /// Data ending in 0x80 before padding is stripped correctly — the scan stops
+  /// Data ending in 0x80 before padding is stripped correctly: the scan stops
   /// at the last 0x80, which is the padding marker, not the data byte.
   func testDataEndingIn0x80SurvivesTheRoundTrip() {
     let tricky: [UInt8] = [0x01, 0x80]
@@ -123,7 +123,7 @@ final class ApduEncrypterTests: XCTestCase {
   // MARK: - Retail MAC
 
   /// With `K1 == K2`, the final `E_K1(D_K2(E_K1(x)))` collapses to `E_K1(x)`,
-  /// so Algorithm 3 becomes a plain DES CBC-MAC over `ssc ‖ data`. That value
+  /// so Algorithm 3 becomes a plain DES CBC-MAC over `ssc || data`. That value
   /// was computed with `openssl`, independently of this code, which checks the
   /// hand-rolled chaining rather than merely its self-consistency.
   func testMacDegeneratesToCbcMacAndMatchesOpenssl() throws {
@@ -164,7 +164,7 @@ final class ApduEncrypterTests: XCTestCase {
   }
 
   /// Algorithm 3's whole point is that the second key participates. If the
-  /// final Triple DES step were dropped, this would pass anyway — hence the
+  /// final Triple DES step were dropped, this would pass anyway, hence the
   /// openssl-anchored test above, which would not.
   func testMacDependsOnTheSecondHalfOfTheKey() throws {
     let data = [UInt8](repeating: 0x11, count: 16)
@@ -190,7 +190,7 @@ final class ApduEncrypterTests: XCTestCase {
 
   // MARK: - Data objects
 
-  /// `87 L 01 ‖ cryptogram`, with the cryptogram verified against openssl.
+  /// `87 L 01 || cryptogram`, with the cryptogram verified against openssl.
   func testEncryptedDataObjectLayout() throws {
     let key = bytes("00112233445566778899aabbccddeeff")
     let object = try ApduEncrypter.des.encryptedDataObject([0x3F, 0x00], key: key)
@@ -230,7 +230,6 @@ final class ApduEncrypterTests: XCTestCase {
       sendSequenceCounter: SendSequenceCounter(bytes: [0, 0, 0, 0, 0, 0, 0, 1])!
     )
     XCTAssertEqual(protected.cla, 0x0C)
-    // The header fields are carried through untouched.
     XCTAssertEqual([protected.ins, protected.p1, protected.p2], [0xA4, 0x04, 0x00])
   }
 
@@ -264,7 +263,7 @@ final class ApduEncrypterTests: XCTestCase {
   }
 
   /// Changing the counter must change the wire bytes even for an identical
-  /// command — otherwise a captured APDU could simply be replayed.
+  /// command, otherwise a captured APDU could simply be replayed.
   func testIdenticalCommandsDifferAcrossCounters() throws {
     let apdu = CommandApdu(cla: 0x00, ins: 0xB0, p1: 0x00, p2: 0x00, data: [0xAA], le: 0x10)
     let key = [UInt8](repeating: 0x11, count: 16)
@@ -285,7 +284,7 @@ final class ApduEncrypterTests: XCTestCase {
 
   /// Builds a response the way a card would, then unwraps it. This is a round
   /// trip through this code's own primitives, so it proves the two directions
-  /// agree — not that a card would produce these bytes.
+  /// agree, not that a card would produce these bytes.
   private func cardResponse(
     plain: [UInt8]?, statusWord: [UInt8], encryptionKey: [UInt8], macKey: [UInt8],
     ssc: SendSequenceCounter, encrypter: ApduEncrypter
@@ -382,14 +381,12 @@ final class ApduEncrypterTests: XCTestCase {
     let key = [UInt8](repeating: 0, count: 16)
     let ssc = SendSequenceCounter(bytes: [UInt8](repeating: 0, count: 8))!
 
-    // A status word object but no MAC.
     let noMac = ResponseApdu(bytes: [0x99, 0x02, 0x90, 0x00, 0x90, 0x00])
     XCTAssertThrowsError(
       try ApduEncrypter.des.decrypt(
         response: noMac, encryptionKey: key, macKey: key, sendSequenceCounter: ssc)
     ) { XCTAssertEqual($0 as? SecureChannelError, .missingResponseObject(tag: 0x8E)) }
 
-    // A MAC but no status word.
     let noStatus = ResponseApdu(bytes: [0x8E, 0x04, 0, 0, 0, 0, 0x90, 0x00])
     XCTAssertThrowsError(
       try ApduEncrypter.des.decrypt(

@@ -58,7 +58,7 @@ from source.
 ### Which version, and how it was determined
 
 **j2objc 3.0.0.** Not a guess: diffing the vendored `J2ObjC_common.h` against
-upstream tags gives 30 changed lines for 3.0.0 versus 52–75 for 2.6–3.1, and
+upstream tags gives 30 changed lines for 3.0.0 versus 52 to 75 for 2.6 to 3.1, and
 all 30 are cosmetic (macro formatting, `(void)` versus `()`). Same macros, same
 symbols.
 

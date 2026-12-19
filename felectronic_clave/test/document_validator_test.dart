@@ -10,10 +10,10 @@ void main() {
       });
 
       test('returns false for invalid format', () {
-        expect(DocumentValidator.isDni('1234567Z'), isFalse); // 7 digits
-        expect(DocumentValidator.isDni('123456789Z'), isFalse); // 9 digits
-        expect(DocumentValidator.isDni('12345678z'), isFalse); // lowercase
-        expect(DocumentValidator.isDni('X1234567L'), isFalse); // NIE
+        expect(DocumentValidator.isDni('1234567Z'), isFalse);
+        expect(DocumentValidator.isDni('123456789Z'), isFalse);
+        expect(DocumentValidator.isDni('12345678z'), isFalse);
+        expect(DocumentValidator.isDni('X1234567L'), isFalse);
       });
     });
 
@@ -25,17 +25,15 @@ void main() {
       });
 
       test('returns false for invalid format', () {
-        expect(DocumentValidator.isNie('12345678Z'), isFalse); // DNI
-        expect(DocumentValidator.isNie('A1234567L'), isFalse); // bad prefix
-        expect(DocumentValidator.isNie('X123456L'), isFalse); // 6 digits
+        expect(DocumentValidator.isNie('12345678Z'), isFalse);
+        expect(DocumentValidator.isNie('A1234567L'), isFalse);
+        expect(DocumentValidator.isNie('X123456L'), isFalse);
       });
     });
 
     group('isValidDni', () {
       test('validates correct DNI letter', () {
-        // 12345678 % 23 = 14 → letter Z
         expect(DocumentValidator.isValidDni('12345678Z'), isTrue);
-        // 00000000 % 23 = 0 → letter T
         expect(DocumentValidator.isValidDni('00000000T'), isTrue);
       });
 
@@ -47,7 +45,6 @@ void main() {
 
     group('isValidNie', () {
       test('validates correct NIE letter', () {
-        // X=0 → 1234567 % 23 = 19 → letter L
         expect(DocumentValidator.isValidNie('X1234567L'), isTrue);
       });
 

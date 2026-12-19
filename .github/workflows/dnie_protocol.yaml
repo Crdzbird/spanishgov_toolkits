@@ -18,8 +18,8 @@ on:
 
 jobs:
   test:
-    # Stage 1 of the Swift rewrite is pure data transformation — no CoreNFC, no
-    # card, no simulator — so it tests as a plain Swift package in seconds.
+    # Stage 1 of the Swift rewrite is pure data transformation (no CoreNFC, no
+    # card, no simulator) so it tests as a plain Swift package in seconds.
     runs-on: macos-latest
 
     defaults:

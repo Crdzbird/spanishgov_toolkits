@@ -15,7 +15,7 @@ import XCTest
 /// **What it does not prove:** that a DNIe agrees with any of it. The card side
 /// simulated below is my reading of the Java, so a misreading would be mirrored
 /// on both sides and every test would still pass. This is the part of the
-/// channel with no external reference — no published vector, no second
+/// channel with no external reference: no published vector, no second
 /// implementation to check against. It is exactly as trustworthy as the
 /// transcription, and no more.
 final class Cwa14890AuthenticationTests: XCTestCase {
@@ -53,7 +53,6 @@ final class Cwa14890AuthenticationTests: XCTestCase {
     for _ in 0..<12 {
       let (terminal, terminalSecKey) = try makeKeyPair()
       let (card, cardSecKey) = try makeKeyPair()
-      // Half the modulus is the largest value the reduction can yield.
       var half = card.modulus
       var carry: UInt8 = 0
       for i in half.indices {
@@ -70,7 +69,7 @@ final class Cwa14890AuthenticationTests: XCTestCase {
     throw XCTSkip("could not generate a compatible key pair in twelve attempts")
   }
 
-  /// The public half only — how the card's key is seen by the terminal.
+  /// The public half only: how the card's key is seen by the terminal.
   private func publicOnly(_ cipher: SecKeyRsaCipher, from key: SecKey) throws -> SecKeyRsaCipher {
     try SecKeyRsaCipher(publicKey: SecKeyCopyPublicKey(key)!)
   }
@@ -92,9 +91,7 @@ final class Cwa14890AuthenticationTests: XCTestCase {
   }
 
   func testNormalizeMatchesBigIntegerRoundTrip() {
-    // A sign byte from BigInteger.toByteArray() is dropped.
     XCTAssertEqual(BigEndian.normalize([0x00, 0x80, 0x01], to: 2), [0x80, 0x01])
-    // A short value is left-padded.
     XCTAssertEqual(BigEndian.normalize([0x01], to: 4), [0x00, 0x00, 0x00, 0x01])
     XCTAssertEqual(BigEndian.normalize([0xAA, 0xBB], to: 2), [0xAA, 0xBB])
   }
@@ -141,7 +138,6 @@ final class Cwa14890AuthenticationTests: XCTestCase {
     )
     let exact = [UInt8](repeating: 0x11, count: 8)
     XCTAssertEqual(Cwa14890Authentication.paddedSerial(exact), exact)
-    // The Java does not truncate a longer serial, and neither does this.
     let long = [UInt8](repeating: 0x22, count: 10)
     XCTAssertEqual(Cwa14890Authentication.paddedSerial(long), long)
   }
@@ -157,7 +153,7 @@ final class Cwa14890AuthenticationTests: XCTestCase {
     )
   }
 
-  /// Neither side alone fixes the seed — the point of contributing halves.
+  /// Neither side alone fixes the seed: the point of contributing halves.
   func testEitherHalfChangingChangesTheSeed() throws {
     let a = [UInt8](repeating: 0x01, count: 32)
     let b = [UInt8](repeating: 0x02, count: 32)
@@ -179,8 +175,12 @@ final class Cwa14890AuthenticationTests: XCTestCase {
 
   /// Simulates what the card does so the terminal's recovery can be exercised.
   ///
-  /// The card signs `6A ‖ PRND ‖ Kicc ‖ H ‖ BC` with its private key, reduces
+  /// The card signs `6A || PRND || Kicc || H || BC` with its private key, reduces
   /// to `min(sig, n - sig)`, then wraps under the terminal's public key.
+  ///
+  /// A real card always transmits min(sig, n - sig). Simulating anything else
+  /// produces a value that may exceed the terminal's modulus, which is the
+  /// very situation the reduction exists to prevent.
   private func cardInternalAuthenticate(
     kicc: [UInt8], randomIfd: [UInt8], chrCCvIfd: [UInt8],
     cardKey: SecKeyRsaCipher, terminalPublic: SecKeyRsaCipher
@@ -191,9 +191,6 @@ final class Cwa14890AuthenticationTests: XCTestCase {
     let block = [0x6A] + prnd + kicc + hash + [0xBC]
 
     let signature = try cardKey.privateOperation(block)
-    // A real card always transmits min(sig, n - sig). Simulating anything else
-    // produces a value that may exceed the terminal's modulus, which is the
-    // very situation the reduction exists to prevent.
     let reflected = BigEndian.subtract(
       cardKey.modulus, BigEndian.stripLeadingZeros(signature),
       width: cardKey.modulusLength)
@@ -225,12 +222,13 @@ final class Cwa14890AuthenticationTests: XCTestCase {
   /// The same exchange with the signature reduced to `n - sig`, which exercises
   /// the reflection branch. Whether the reduction actually fires depends on the
   /// keys, so this runs several pairs to make sure the branch is reached.
+  ///
+  /// Each attempt has roughly a one-in-two chance of producing a signature
+  /// above n/2. Twenty-four attempts puts a spurious failure below one in a
+  /// million, which matters because the assertion at the end is deliberately
+  /// a hard failure rather than a silent skip: a run that never reaches the
+  /// branch has proved nothing, and should say so.
   func testRecoversThroughTheReflectionBranch() throws {
-    // Each attempt has roughly a one-in-two chance of producing a signature
-    // above n/2. Twenty-four attempts puts a spurious failure below one in a
-    // million, which matters because the assertion at the end is deliberately
-    // a hard failure rather than a silent skip: a run that never reaches the
-    // branch has proved nothing, and should say so.
     var reflectionExercised = false
 
     for _ in 0..<24 {
@@ -287,7 +285,7 @@ final class Cwa14890AuthenticationTests: XCTestCase {
     XCTAssertThrowsError(
       try Cwa14890Authentication.recoverCardKeyMaterial(
         signature: signature,
-        randomIfd: [UInt8](repeating: 0x99, count: 8),  // a different challenge
+        randomIfd: [UInt8](repeating: 0x99, count: 8),
         terminalCertificateReference: [UInt8](repeating: 0x22, count: 12),
         terminalKey: terminal, cardKey: cardPublic)
     )
@@ -308,7 +306,7 @@ final class Cwa14890AuthenticationTests: XCTestCase {
       try Cwa14890Authentication.recoverCardKeyMaterial(
         signature: signature,
         randomIfd: [UInt8](repeating: 0x11, count: 8),
-        terminalCertificateReference: [UInt8](repeating: 0x33, count: 12),  // different
+        terminalCertificateReference: [UInt8](repeating: 0x33, count: 12),
         terminalKey: terminal, cardKey: cardPublic)
     )
   }
@@ -317,6 +315,9 @@ final class Cwa14890AuthenticationTests: XCTestCase {
 
   /// Builds the terminal's payload, then unwraps it the way the card would and
   /// checks the recovered block matches what went in.
+  ///
+  /// The card unwraps with its private key, then applies the terminal's
+  /// public exponent, trying the reflection if the first form is malformed.
   func testExternalAuthenticationRoundTrip() throws {
     let (terminal, terminalPublic, card, cardPublic) = try makeCompatiblePair()
 
@@ -331,8 +332,6 @@ final class Cwa14890AuthenticationTests: XCTestCase {
 
     XCTAssertEqual(result.keyMaterial, kifd)
 
-    // The card unwraps with its private key, then applies the terminal's
-    // public exponent — trying the reflection if the first form is malformed.
     let sigMin = try card.privateOperation(result.message)
     var recovered = try terminalPublic.publicOperation(sigMin)
     if !Cwa14890Authentication.isWellFormed(recovered) {
@@ -355,18 +354,22 @@ final class Cwa14890AuthenticationTests: XCTestCase {
         prnd: prnd, keyMaterial: kifd, challenge: randomIcc, identifier: serial))
   }
 
-  /// The transmitted signature must never exceed half the modulus — that is
+  /// The transmitted signature must never exceed half the modulus: that is
   /// what the reduction is for.
   ///
   /// Whether the reduction actually fires is key-dependent: about half of all
   /// signatures are already the smaller form, and for those the reduction is a
   /// no-op that this test could not distinguish from its absence. So it keeps
   /// generating pairs until it finds one where the reduction is genuinely
-  /// needed, and fails outright if it never does — otherwise a missing
+  /// needed, and fails outright if it never does, otherwise a missing
   /// reduction would slip through roughly half the time.
+  ///
+  /// As above: 24 attempts so a spurious failure is negligible while the
+  /// assertion stays a hard failure.
+  ///
+  /// Determine, independently of the code under test, whether this key
+  /// makes the reduction necessary.
   func testTransmittedSignatureIsTheSmallerForm() throws {
-    // As above: 24 attempts so a spurious failure is negligible while the
-    // assertion stays a hard failure.
     var reductionExercised = false
 
     for _ in 0..<24 {
@@ -376,8 +379,6 @@ final class Cwa14890AuthenticationTests: XCTestCase {
       let randomIcc = [UInt8](repeating: 0x77, count: 8)
       let serial = [UInt8](repeating: 0x00, count: 8)
 
-      // Determine, independently of the code under test, whether this key
-      // makes the reduction necessary.
       let hash = Cwa14890Authentication.digest(
         prnd: prnd, keyMaterial: kifd, challenge: randomIcc, identifier: serial)
       let rawSignature = try terminal.privateOperation([0x6A] + prnd + kifd + hash + [0xBC])
@@ -417,7 +418,7 @@ final class Cwa14890AuthenticationTests: XCTestCase {
     XCTAssertThrowsError(
       try Cwa14890Authentication.buildExternalAuthentication(
         prnd: [UInt8](repeating: 0x00, count: 74),
-        keyMaterial: [UInt8](repeating: 0x00, count: 16),  // must be 32
+        keyMaterial: [UInt8](repeating: 0x00, count: 16),
         randomIcc: [UInt8](repeating: 0x00, count: 8),
         paddedSerial: [UInt8](repeating: 0x00, count: 8),
         terminalKey: terminal, cardKey: cardPublic)
@@ -476,7 +477,6 @@ final class Cwa14890AuthenticationTests: XCTestCase {
     XCTAssertEqual(kmac.count, 16)
     XCTAssertNotEqual(kenc, kmac)
 
-    // Those keys drive the encrypter, closing the loop with Stage 3b.
     let ssc = try SendSequenceCounter(randomIfd: randomIfd, randomIcc: randomIcc)
     let protected = try ApduEncrypter.des.protect(
       CommandApdu(cla: 0x00, ins: 0xA4, p1: 0x04, p2: 0x00, data: [0x3F, 0x00], le: 0),

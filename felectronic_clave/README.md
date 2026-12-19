@@ -37,13 +37,13 @@ has to be registered on **both** platforms. Registering it on only one is a
 quiet failure: the browser opens, the user authenticates, and the callback
 never arrives.
 
-**Android** — in `android/app/build.gradle.kts`:
+**Android**: in `android/app/build.gradle.kts`.
 
 ```kotlin
 manifestPlaceholders["appAuthRedirectScheme"] = "com.example.app"
 ```
 
-**iOS/macOS** — in `ios/Runner/Info.plist`:
+**iOS and macOS**: in `ios/Runner/Info.plist`.
 
 ```xml
 <key>CFBundleURLTypes</key>
@@ -59,7 +59,7 @@ manifestPlaceholders["appAuthRedirectScheme"] = "com.example.app"
 </array>
 ```
 
-The scheme must match the one in `ClaveConfig.redirectUri` — for
+The scheme must match the one in `ClaveConfig.redirectUri`, for
 `com.example.app://login-callback`, the scheme is `com.example.app`. See the
 [flutter_appauth setup guide](https://pub.dev/packages/flutter_appauth) for the
 full detail.
@@ -98,7 +98,7 @@ client and rely on PKCE, which `flutter_appauth` performs automatically.
 
 `clientSecret` remains available because some Cl@ve deployments register their
 clients as confidential and reject a request without one. If yours does, pass
-it — but know that it is not actually secret, and that the security of the flow
+it, but know that it is not actually secret, and that the security of the flow
 rests on PKCE and on the registered redirect URI rather than on it.
 
 `ClaveConfigX.isValid` deliberately does not check it.
@@ -266,7 +266,7 @@ Convenient validation directly on strings:
 'C12345678'.isValidSupportNumber; // true
 '01-01-2025'.isValidContrastDate; // true
 
-// For form validation — returns error message or null
+// For form validation: returns error message or null
 final error = userInput.validateDocument();
 final contrastError = dateInput.validateContrast(isDni: true);
 ```
@@ -377,7 +377,7 @@ try {
 
 Every wire-level decision here follows the Spanish government App Factory's own
 Flutter client, which runs against the live Cl@ve gateway. Where this package
-and that client disagreed, the client was taken as correct — it is the only one
+and that client disagreed, the client was taken as correct: it is the only one
 of the two that has ever been answered by the real service.
 
 That diff found four things this package had wrong, none of which its tests
@@ -385,15 +385,15 @@ could have caught, because the fakes were written from the same reading as the
 code:
 
 - **The notification request had the wrong shape.** It sent
-  `{"doc":…,"contraste":…}`; the service takes a key/value envelope,
-  `{"params":[{"key":"doc","value":…},…]}`. Cl@ve Movil could never have
+  `{"doc":...,"contraste":...}`; the service takes a key/value envelope,
+  `{"params":[{"key":"doc","value":...},...]}`. Cl@ve Movil could never have
   worked.
 - **Logout was a different request.** The access token belongs in an
   `Authorization: Bearer` header, not in a `token` form field.
 - **Half the failures were unreadable.** The two Movil endpoints are separate
-  services with separate error shapes — the notification API answers
-  `{"messages":[{"details":…}]}`, and validation goes to Keycloak, which
-  answers `{"error_description":…}`. Only the first was parsed.
+  services with separate error shapes: the notification API answers
+  `{"messages":[{"details":...}]}`, and validation goes to Keycloak, which
+  answers `{"error_description":...}`. Only the first was parsed.
 - **`STORK` was missing.** The gateway treats `STORK` and `EIDAS` as different
   identity providers.
 
@@ -402,7 +402,7 @@ assurance as `LoaTypes.low.toString()`, which puts the literal text
 `"LoaTypes.low"` on the wire where a digit belongs; this package sends the
 number. And the reference clears the device's tokens only when the logout
 request succeeds, keeps no polling timeout, and ends the session on any refresh
-failure including a network one — the handling here is described under
+failure including a network one: the handling here is described under
 [What the errors distinguish](#what-the-errors-distinguish).
 
 ### The browser session
@@ -419,14 +419,14 @@ neither is a detail a caller should have to discover:
   entire point.
 
 `allowInsecureConnections` also exists, defaults to false, and should stay that
-way outside a government test gateway — it disables transport security for the
+way outside a government test gateway: it disables transport security for the
 one exchange in this package that carries credentials.
 
 ## Status
 
 | | Covered by tests | Matched to the reference | Run against the real service |
 |---|---|---|---|
-| Document and contrast validation, JWT parsing | yes | yes | n/a — pure functions |
+| Document and contrast validation, JWT parsing | yes | yes | n/a: pure functions |
 | Request and response shapes, idp values | yes | yes | **no** |
 | Error classification | yes | yes | **no** |
 | OAuth login, refresh, logout | yes, against fakes | yes | **no** |
@@ -434,7 +434,7 @@ one exchange in this package that carries credentials.
 
 **No request from this package has reached the real Cl@ve service.** The diff
 against the reference is the strongest evidence available short of a live call,
-and it is what found the defects above — the tests did not, because a fake
+and it is what found the defects above: the tests did not, because a fake
 written from the same reading as the client agrees with it whether or not that
 reading is right.
 

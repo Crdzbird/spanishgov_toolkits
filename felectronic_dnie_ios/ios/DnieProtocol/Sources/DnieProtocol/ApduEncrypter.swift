@@ -11,7 +11,7 @@ public enum Iso7816Padding {
   /// Appends `0x80` then zeros out to the next multiple of `blockSize`.
   ///
   /// Padding is **always** added, even when the input is already block
-  /// aligned — a full extra block goes on in that case. That is what makes the
+  /// aligned: a full extra block goes on in that case. That is what makes the
   /// scheme unambiguous, and the Java's `(count / size + 1) * size` produces
   /// exactly this.
   public static func add(_ data: [UInt8], blockSize: Int) -> [UInt8] {
@@ -58,15 +58,15 @@ public enum Iso7816Padding {
 /// first live run will say plainly whether this is right.
 public struct ApduEncrypter {
 
-  /// `0x87` — the tag carrying the encrypted data object.
+  /// `0x87`: the tag carrying the encrypted data object.
   public static let dataTag: UInt8 = 0x87
-  /// `0x97` — the tag carrying the expected response length.
+  /// `0x97`: the tag carrying the expected response length.
   public static let expectedLengthTag: UInt8 = 0x97
-  /// `0x01` — the padding-content indicator prefixed to the cryptogram.
+  /// `0x01`: the padding-content indicator prefixed to the cryptogram.
   public static let paddingContentIndicator: UInt8 = 0x01
-  /// `0x0C` — OR'd into CLA to mark the APDU as secured.
+  /// `0x0C`: OR'd into CLA to mark the APDU as secured.
   public static let protectedClaMask: UInt8 = 0x0C
-  /// `0x99` — the tag carrying the response status word.
+  /// `0x99`: the tag carrying the response status word.
   public static let statusWordTag: UInt8 = 0x99
 
   /// How many bytes of the retail MAC are transmitted.
@@ -83,7 +83,7 @@ public struct ApduEncrypter {
 
   // MARK: - Retail MAC
 
-  /// ISO 9797-1 Algorithm 3 over `sendSequenceCounter ‖ data`.
+  /// ISO 9797-1 Algorithm 3 over `sendSequenceCounter || data`.
   ///
   /// From `ApduEncrypterDes.generateMac`. The counter is encrypted first and
   /// becomes the initial chaining value, so the MAC depends on the position of
@@ -95,7 +95,7 @@ public struct ApduEncrypter {
   ///     tmpData = desEncrypt(xor(tmpData, dataPadded[i..i+8]), kMac[0..8]);
   ///     i += 8;
   /// }
-  /// keyTdes = kMac[0..16] ‖ kMac[0..8];
+  /// keyTdes = kMac[0..16] || kMac[0..8];
   /// return subArray(desedeEncrypt(xor(tmpData, dataPadded[i..i+8]), keyTdes), 0, macLength);
   /// ```
   ///
@@ -104,6 +104,8 @@ public struct ApduEncrypter {
   /// completing the CBC chain under K1, then being re-enciphered under K2 and
   /// K1. That is what defeats the exhaustive search a single-DES MAC would
   /// allow.
+  ///
+  /// K1||K2||K1: the two-key form written out in full.
   public func mac(
     data paddedData: [UInt8], sendSequenceCounter ssc: [UInt8], macKey: [UInt8]
   ) throws -> [UInt8] {
@@ -125,7 +127,6 @@ public struct ApduEncrypter {
       i += 8
     }
 
-    // K1‖K2‖K1 — the two-key form written out in full.
     let tripleKey = Array(macKey.prefix(16)) + Array(macKey.prefix(8))
     let final = try TripleDes.encrypt(
       xor(chain, Array(paddedData[i..<(i + 8)])), key: tripleKey
@@ -159,7 +160,7 @@ public struct ApduEncrypter {
   ///
   /// Follows `AbstractApduEncrypter.protectAPDU`. Note that the MAC is
   /// computed over the padded header **concatenated with** the data objects
-  /// and then padded again — the header gets its own padding to a block
+  /// and then padded again: the header gets its own padding to a block
   /// boundary before the data is appended, which is easy to misread as a
   /// single padding step.
   ///
@@ -184,7 +185,7 @@ public struct ApduEncrypter {
     )
   }
 
-  /// `87 L 01 ‖ 3DES(pad(data))`, or nothing at all when there is no data.
+  /// `87 L 01 || 3DES(pad(data))`, or nothing at all when there is no data.
   func encryptedDataObject(_ data: [UInt8]?, key: [UInt8]) throws -> [UInt8] {
     guard let data, !data.isEmpty else { return [] }
     let cryptogram = try TripleDes.encrypt(
@@ -209,20 +210,25 @@ public struct ApduEncrypter {
   /// Verifies and decrypts a secure-messaging response.
   ///
   /// From `ApduEncrypterDes.decryptResponseApdu`. The response carries up to
-  /// three data objects — `87` the cryptogram, `99` the status word, `8E` the
-  /// MAC — of which only the first is optional.
+  /// three data objects (`87` the cryptogram, `99` the status word, `8E` the
+  /// MAC) of which only the first is optional.
   ///
   /// The MAC is verified **before** anything is decrypted, and a mismatch
   /// throws rather than returning partial data.
   ///
   /// The caller must advance the send sequence counter before calling this.
+  ///
+  /// An unsuccessful response is not wrapped; hand it back untouched.
+  ///
+  /// Everything ahead of the 0x8E object is what the MAC covers.
+  ///
+  /// Drop the leading padding-content indicator before deciphering.
   public func decrypt(
     response: ResponseApdu,
     encryptionKey: [UInt8],
     macKey: [UInt8],
     sendSequenceCounter ssc: SendSequenceCounter
   ) throws -> ResponseApdu {
-    // An unsuccessful response is not wrapped; hand it back untouched.
     guard response.isOk else { return response }
 
     var dataObject: BerTlv?
@@ -245,7 +251,6 @@ public struct ApduEncrypter {
       throw SecureChannelError.missingResponseObject(tag: Self.statusWordTag)
     }
 
-    // Everything ahead of the 0x8E object is what the MAC covers.
     let macTagIndex = response.data.count - (macObject.value.count + 2)
     guard macTagIndex >= 0 else {
       throw SecureChannelError.missingResponseObject(tag: SecureMessaging.cryptographicChecksumTag)
@@ -264,7 +269,6 @@ public struct ApduEncrypter {
     guard let dataObject else {
       return ResponseApdu(bytes: statusObject.value, encryptedBytes: response.bytes)
     }
-    // Drop the leading padding-content indicator before deciphering.
     let cryptogram = Array(dataObject.value.dropFirst())
     let plain = Iso7816Padding.remove(
       try TripleDes.decrypt(cryptogram, key: encryptionKey)
@@ -282,7 +286,7 @@ private func xor(_ a: [UInt8], _ b: [UInt8]) -> [UInt8] {
 /// Compares in time independent of where the first difference falls.
 ///
 /// A MAC comparison that returns early leaks, through timing, how many leading
-/// bytes were correct — enough to forge a MAC one byte at a time given enough
+/// bytes were correct, enough to forge a MAC one byte at a time given enough
 /// attempts. The card is not a remote attacker, but this costs nothing.
 private func constantTimeEquals(_ a: [UInt8], _ b: [UInt8]) -> Bool {
   guard a.count == b.count else { return false }

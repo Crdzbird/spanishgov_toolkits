@@ -40,13 +40,12 @@ final class Iso7816FileAccessTests: XCTestCase {
     XCTAssertEqual(
       Iso7816FileCommands.readBinary(offset: 0, length: 222).bytes,
       [0x00, 0xB0, 0x00, 0x00, 0xDE])
-    // 0x0123 => P1 0x01, P2 0x23.
     XCTAssertEqual(
       Iso7816FileCommands.readBinary(offset: 0x0123, length: 16).bytes,
       [0x00, 0xB0, 0x01, 0x23, 0x10])
   }
 
-  /// 222, not 255 — the margin leaves room for secure-messaging overhead.
+  /// 222, not 255: the margin leaves room for secure-messaging overhead.
   func testMaxReadChunkMatchesTheJava() {
     XCTAssertEqual(Iso7816FileCommands.maxReadChunk, 222)
   }
@@ -64,7 +63,7 @@ final class Iso7816FileAccessTests: XCTestCase {
       [0x00, 0xC0, 0x00, 0x00, 0x1F])
   }
 
-  /// P1 0x9E / P2 0x9A — the pair that says "return a signature over this
+  /// P1 0x9E / P2 0x9A: the pair that says "return a signature over this
   /// hash". Getting either wrong makes the card refuse or sign the wrong
   /// thing.
   func testSignHashLayout() {
@@ -77,14 +76,13 @@ final class Iso7816FileAccessTests: XCTestCase {
 
   // MARK: - File control information
 
-  /// `6F L 81 02 <length>` — the descriptor the file length comes from.
+  /// `6F L 81 02 <length>`: the descriptor the file length comes from.
   func testFciYieldsFileLength() throws {
     let fci = try FileControlInformation.decode([0x6F, 0x04, 0x81, 0x02, 0x03, 0x20])
     XCTAssertEqual(fci.fileLength, 0x0320)
   }
 
   func testFciWithFileIdentifierDescriptor() throws {
-    // 6F 08 81 02 01 00 85 02 60 04
     let fci = try FileControlInformation.decode(
       [0x6F, 0x08, 0x81, 0x02, 0x01, 0x00, 0x85, 0x02, 0x60, 0x04])
     XCTAssertEqual(fci.fileLength, 256)
@@ -135,7 +133,6 @@ final class Iso7816FileAccessTests: XCTestCase {
 
     XCTAssertEqual(card.sent.count, 3)
     XCTAssertEqual(card.sent.map(\.le), [222, 222, 56])
-    // Offsets 0, 222 (0x00DE), 444 (0x01BC).
     XCTAssertEqual(card.sent.map { [$0.p1, $0.p2] }, [[0, 0], [0x00, 0xDE], [0x01, 0xBC]])
   }
 
@@ -147,13 +144,12 @@ final class Iso7816FileAccessTests: XCTestCase {
     let card = FakeCard([ok(first), eof(tail)])
     let reader = Iso7816FileReader(transport: card)
 
-    // The card declares 1000 bytes but runs out after 252.
     let out = try reader.readBinary(length: 1000)
     XCTAssertEqual(out, first + tail)
     XCTAssertEqual(card.sent.count, 2, "stops as soon as the card reports EOF")
   }
 
-  /// An offset past the end returns what was gathered rather than throwing —
+  /// An offset past the end returns what was gathered rather than throwing:
   /// the Java logs a warning and returns.
   func testOffsetOutsideFileReturnsWhatWasRead() throws {
     let first = [UInt8](repeating: 0xA1, count: 222)
@@ -172,7 +168,7 @@ final class Iso7816FileAccessTests: XCTestCase {
     XCTAssertEqual(try reader.readBinary(length: 1000), first)
   }
 
-  /// Any other failure is surfaced rather than silently truncating the file —
+  /// Any other failure is surfaced rather than silently truncating the file:
   /// a security-relevant distinction, since a caller receiving a short file
   /// would otherwise parse it as complete.
   func testOtherFailuresThrow() {
@@ -218,7 +214,7 @@ final class Iso7816FileAccessTests: XCTestCase {
   func testSelectAndReadUsesTheDeclaredLength() throws {
     let content = [UInt8](repeating: 0x5A, count: 40)
     let card = FakeCard([
-      ok([0x6F, 0x04, 0x81, 0x02, 0x00, 0x28]),  // declares 40 bytes
+      ok([0x6F, 0x04, 0x81, 0x02, 0x00, 0x28]),
       ok(content),
     ])
     let reader = Iso7816FileReader(transport: card)
@@ -231,12 +227,11 @@ final class Iso7816FileAccessTests: XCTestCase {
   /// The whole point of this layer: what comes off the card feeds the PKCS#15
   /// decoder from Stage 2.
   func testAReadFileParsesAsACertificateDirectory() throws {
-    // A minimal CDF: one certificate object.
     let certificateObject: [UInt8] = [
       0x30, 0x13,
-      0x30, 0x06, 0x0C, 0x04, 0x43, 0x65, 0x72, 0x74,     // label "Cert"
-      0x30, 0x03, 0x04, 0x01, 0x01,                       // iD 0x01
-      0xA1, 0x04, 0x30, 0x02, 0x04, 0x00,                 // [1] value = Path
+      0x30, 0x06, 0x0C, 0x04, 0x43, 0x65, 0x72, 0x74,
+      0x30, 0x03, 0x04, 0x01, 0x01,
+      0xA1, 0x04, 0x30, 0x02, 0x04, 0x00,
     ]
     let card = FakeCard([
       ok([0x6F, 0x04, 0x81, 0x02, 0x00, UInt8(certificateObject.count)]),

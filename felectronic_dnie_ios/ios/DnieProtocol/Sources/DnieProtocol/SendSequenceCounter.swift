@@ -3,8 +3,8 @@ import Foundation
 /// The CWA-14890 Send Sequence Counter.
 ///
 /// An 8-byte counter mixed into every secure-messaging MAC. It is incremented
-/// **twice per exchange** — once before protecting the command, once before
-/// decrypting the response — which is what binds each cryptogram to its
+/// **twice per exchange** (once before protecting the command, once before
+/// decrypting the response) which is what binds each cryptogram to its
 /// position in the conversation and stops an attacker replaying or reordering
 /// APDUs. Losing sync with the card is unrecoverable: every subsequent MAC
 /// fails.
@@ -25,7 +25,7 @@ import Foundation
 /// ## Increment
 ///
 /// The Java is `new BigInteger(1, ssc).add(BigInteger.ONE)`, re-normalised to
-/// 8 bytes — right-truncated when the result is longer, left-padded when
+/// 8 bytes: right-truncated when the result is longer, left-padded when
 /// shorter. Over an 8-byte value that is exactly an unsigned big-endian
 /// increment with wraparound at 2^64, which is how it is expressed here:
 ///
@@ -44,7 +44,7 @@ public struct SendSequenceCounter: Equatable, Sendable {
 
   private var counter: UInt64
 
-  /// The counter as 8 bytes, most significant first — the form fed to the MAC.
+  /// The counter as 8 bytes, most significant first: the form fed to the MAC.
   public var bytes: [UInt8] {
     (0..<Self.length).reversed().map { UInt8((counter >> (8 * UInt64($0))) & 0xFF) }
   }
