@@ -34,16 +34,14 @@ Future<CertificateSession?> showCertificatePicker(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => _CertificateList(
-      title: title,
-      certificates: certificates,
-    ),
+    builder: (context) =>
+        _CertificateList(title: title, certificates: certificates),
   );
   if (chosen == null) return null;
 
   await FelectronicCertificatesPlatform.instance
       .setDefaultCertificateBySerialNumber(chosen.serialNumber);
-  return CertificateSession.fromDefault();
+  return await CertificateSession.fromDefault();
 }
 
 class _CertificateList extends StatelessWidget {

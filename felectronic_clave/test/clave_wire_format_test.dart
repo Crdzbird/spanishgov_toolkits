@@ -73,10 +73,9 @@ void main() {
 
     test('a flat response is tolerated too', () {
       expect(
-        ClaveKeyValues.read(
-          {'token_clave_movil': 'tok'},
-          ClaveKeyValues.mobileToken,
-        ),
+        ClaveKeyValues.read({
+          'token_clave_movil': 'tok',
+        }, ClaveKeyValues.mobileToken),
         'tok',
       );
     });
@@ -185,9 +184,7 @@ void main() {
 
     test('every idp value matches the reference client', () {
       expect(
-        {
-          for (final m in ClaveAuthMethod.values) m.name: m.idpValue,
-        },
+        {for (final m in ClaveAuthMethod.values) m.name: m.idpValue},
         {
           'clavePin': 'PIN24H',
           'clavePermanente': 'SEGSOC',

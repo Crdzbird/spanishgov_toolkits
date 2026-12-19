@@ -39,9 +39,9 @@ void main() {
       const ClaveIdleError(),
       const ClaveAuthResult(accessToken: 'at'),
     ]);
-    final statuses = await ClaveMobilePoller(repo)
-        .poll(session: _session, initialDelay: _fast, interval: _fast)
-        .toList();
+    final statuses = await ClaveMobilePoller(
+      repo,
+    ).poll(session: _session, initialDelay: _fast, interval: _fast).toList();
 
     expect(statuses.whereType<ClavePollWaiting>(), hasLength(2));
     expect(statuses.last, isA<ClavePollSuccess>());
@@ -49,9 +49,9 @@ void main() {
 
   test('a terminal error stops the loop', () async {
     final repo = _ScriptedRepository([const ClaveRefusedError()]);
-    final statuses = await ClaveMobilePoller(repo)
-        .poll(session: _session, initialDelay: _fast, interval: _fast)
-        .toList();
+    final statuses = await ClaveMobilePoller(
+      repo,
+    ).poll(session: _session, initialDelay: _fast, interval: _fast).toList();
 
     expect(statuses.single, isA<ClavePollError>());
     expect((statuses.single as ClavePollError).error, isA<ClaveRefusedError>());
@@ -83,15 +83,15 @@ void main() {
 
     final done = poller
         .poll(
-      session: _session,
-      initialDelay: _fast,
-      interval: const Duration(milliseconds: 5),
-      timeout: const Duration(seconds: 10),
-    )
+          session: _session,
+          initialDelay: _fast,
+          interval: const Duration(milliseconds: 5),
+          timeout: const Duration(seconds: 10),
+        )
         .forEach((s) {
-      seen.add(s);
-      if (seen.length == 2) poller.cancel();
-    });
+          seen.add(s);
+          if (seen.length == 2) poller.cancel();
+        });
 
     await done;
     expect(seen, hasLength(2));

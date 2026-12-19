@@ -29,9 +29,9 @@ class ClaveRepository {
     FlutterAppAuth? appAuth,
     ClaveTokenStorage? storage,
     ClaveHttpClient? httpClient,
-  })  : _appAuth = appAuth ?? const FlutterAppAuth(),
-        _storage = storage ?? ClaveTokenStorage(),
-        _httpClient = httpClient ?? ClaveHttpClient();
+  }) : _appAuth = appAuth ?? const FlutterAppAuth(),
+       _storage = storage ?? ClaveTokenStorage(),
+       _httpClient = httpClient ?? ClaveHttpClient();
 
   /// The Cl@ve configuration.
   final ClaveConfig config;
@@ -124,8 +124,9 @@ class ClaveRepository {
   /// call, so a wrong client secret, an unreachable IDP and a rejected request
   /// all looked to the caller exactly like the user pressing Back.
   ClaveError _mapAppAuthFailure(PlatformException e) {
-    final details =
-        e is FlutterAppAuthPlatformException ? e.platformErrorDetails : null;
+    final details = e is FlutterAppAuthPlatformException
+        ? e.platformErrorDetails
+        : null;
 
     // A failure to fetch the discovery document, or any transport-level
     // problem underneath it, means the IDP could not be reached.
@@ -162,9 +163,7 @@ class ClaveRepository {
                   '$oauthError',
         );
       }
-      return ClaveUnknownError(
-        details?.errorDescription ?? oauthError,
-      );
+      return ClaveUnknownError(details?.errorDescription ?? oauthError);
     }
 
     return ClaveUnknownError(e.message ?? e.code);
@@ -295,9 +294,7 @@ class ClaveRepository {
   }) async {
     final createUrl = config.claveMobileCreateUrl;
     if (createUrl == null || createUrl.isEmpty) {
-      throw const ClaveUnknownError(
-        'Cl@ve Movil create URL not configured.',
-      );
+      throw const ClaveUnknownError('Cl@ve Movil create URL not configured.');
     }
 
     try {
@@ -310,8 +307,10 @@ class ClaveRepository {
       );
 
       final token = ClaveKeyValues.read(response, ClaveKeyValues.mobileToken);
-      final verificationCode =
-          ClaveKeyValues.read(response, ClaveKeyValues.verificationCode);
+      final verificationCode = ClaveKeyValues.read(
+        response,
+        ClaveKeyValues.verificationCode,
+      );
 
       await _storage.saveDocument(document);
 
@@ -336,9 +335,7 @@ class ClaveRepository {
   }) async {
     final validateUrl = config.claveMobileValidateUrl;
     if (validateUrl == null || validateUrl.isEmpty) {
-      throw const ClaveUnknownError(
-        'Cl@ve Movil validate URL not configured.',
-      );
+      throw const ClaveUnknownError('Cl@ve Movil validate URL not configured.');
     }
 
     try {
@@ -353,8 +350,9 @@ class ClaveRepository {
       final rawAccessToken = response['access_token'];
       final accessToken = rawAccessToken is String ? rawAccessToken : '';
       final rawRefreshToken = response['refresh_token'];
-      final refreshTokenValue =
-          rawRefreshToken is String ? rawRefreshToken : null;
+      final refreshTokenValue = rawRefreshToken is String
+          ? rawRefreshToken
+          : null;
       final rawExpiresIn = response['expires_in'];
       final expiresIn = rawExpiresIn is int ? rawExpiresIn : null;
 

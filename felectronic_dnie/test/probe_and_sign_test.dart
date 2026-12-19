@@ -27,9 +27,7 @@ void main() {
   ).thenAnswer((_) async => probe);
 
   test('throws DnieNotDnieError and never signs a non-DNIe card', () async {
-    stubProbe(
-      const CardProbeResult(isValidDnie: false, atrHex: '', tagId: ''),
-    );
+    stubProbe(const CardProbeResult(isValidDnie: false, atrHex: '', tagId: ''));
     await expectLater(signIt(), throwsA(isA<DnieNotDnieError>()));
     verifyNever(platformSign);
   });

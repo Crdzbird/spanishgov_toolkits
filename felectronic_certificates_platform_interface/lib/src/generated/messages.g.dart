@@ -156,12 +156,7 @@ class DeviceCertificateMessage {
   List<Uint8List>? chain;
 
   List<Object?> _toList() {
-    return <Object?>[
-      serialNumber,
-      alias,
-      encoded,
-      chain,
-    ];
+    return <Object?>[serialNumber, alias, encoded, chain];
   }
 
   Object encode() {

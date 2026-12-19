@@ -48,9 +48,7 @@ class FelectronicCertificatesAndroid extends FelectronicCertificatesPlatform {
   }
 
   @override
-  Future<void> setDefaultCertificateBySerialNumber(
-    String serialNumber,
-  ) async {
+  Future<void> setDefaultCertificateBySerialNumber(String serialNumber) async {
     try {
       await api.setDefaultCertificateBySerialNumber(
         CertificateSerial.canonical(serialNumber),

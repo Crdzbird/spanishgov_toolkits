@@ -32,12 +32,13 @@ These are implementation details of the federated plugins above. You do not need
 | Package | Android | iOS | Pure Dart |
 |---------|:-------:|:---:|:---------:|
 | `felectronic_dnie` | API 28+ | iOS 15+ | |
-| `felectronic_clave` | API 24+ | iOS 13+ | |
+| `felectronic_clave` | API 24+ | iOS 15+ | |
 | `felectronic_certificates` | API 28+ | iOS 13+ | |
 | `felectronic_x509` | | | All platforms |
 
 `felectronic_dnie` 3.0 and `felectronic_certificates_android` 1.1 require Flutter
-3.44 or newer: their Android plugins use built-in Kotlin. `felectronic_certificates`
+3.44 or newer, because their Android plugins use built-in Kotlin, and so does
+`felectronic_clave` 1.1, for `flutter_appauth` 13. `felectronic_certificates`
 1.1 requires Flutter 3.47 or newer, for its Material widgets from `material_ui`.
 
 ## Security
@@ -120,7 +121,7 @@ Supports: Cl@ve PIN, Cl@ve Permanente, Cl@ve Movil, Electronic Certificate, and 
 
 ```yaml
 dependencies:
-  felectronic_clave: ^1.0.0
+  felectronic_clave: ^1.1.0
 ```
 
 ```dart

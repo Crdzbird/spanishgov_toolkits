@@ -21,6 +21,12 @@
 - `verifyPin` presents the PIN to the card. It used to read the certificate,
   which needs only the CAN, and accept any PIN.
 
+### Changed
+
+- Compiles against Android 16 (API 36) with BouncyCastle 1.87 and coroutines
+  1.11.0. Core KTX, AppCompat, Gson, Security Crypto, the OkHttp logging
+  interceptor and kotlin-reflect are gone: nothing used them.
+
 ### Added
 
 - `signCades`, the three-phase CAdES signature `sign` used to make.

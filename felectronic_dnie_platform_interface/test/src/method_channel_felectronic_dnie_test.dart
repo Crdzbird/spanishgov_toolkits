@@ -59,11 +59,7 @@ void main() {
       );
 
       expect(
-        () => platform.sign(
-          data: Uint8List(1),
-          can: '000000',
-          pin: 'password',
-        ),
+        () => platform.sign(data: Uint8List(1), can: '000000', pin: 'password'),
         throwsA(isA<DnieWrongPinError>()),
       );
     });
@@ -123,10 +119,7 @@ void main() {
     });
 
     test('verifyPin completes without error', () async {
-      await platform.verifyPin(
-        can: '123456',
-        pin: 'myPin',
-      );
+      await platform.verifyPin(can: '123456', pin: 'myPin');
       expect(mockApi.verifyPinCalled, isTrue);
       expect(mockApi.lastVerifyPinCertificateType, 'SIGN');
     });

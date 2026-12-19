@@ -10,6 +10,10 @@ on:
       - ".github/workflows/felectronic_dnie.yaml"
       - "pubspec.yaml"
       - "felectronic_dnie/**"
+      - "felectronic_dnie_platform_interface/lib/**"
+      - "felectronic_dnie_android/android/**"
+      - "felectronic_dnie_ios/ios/**"
+      - "felectronic_certificates_android/android/**"
   push:
     branches:
       - master
@@ -17,33 +21,23 @@ on:
       - ".github/workflows/felectronic_dnie.yaml"
       - "pubspec.yaml"
       - "felectronic_dnie/**"
+      - "felectronic_dnie_platform_interface/lib/**"
+      - "felectronic_dnie_android/android/**"
+      - "felectronic_dnie_ios/ios/**"
+      - "felectronic_certificates_android/android/**"
 
 jobs:
   build:
-    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v2
     with:
       flutter_version: 3.50.0
       working_directory: felectronic_dnie
       # Ratchet at the level CI measures; raise as tests are added.
       min_coverage: 15
 
-
-  # End-to-end runs on Android only, via Flutter's integration_test.
-  #
-  # Fluttium was dropped: its latest release is 0.1.0 and its test driver
-  # fails to start against Flutter 3.47 ("Failed to start test driver").
-  # integration_test is Flutter's own, maintained equivalent and its
-  # dependencies were already in the example's pubspec.
-  #
-  # felectronic_dnie declares android and ios platforms, and the example app
-  # has only those two platform folders — the linux/macos/web/windows jobs
-  # that used to live here tested platforms this plugin does not support and
-  # the example cannot build for.
-  #
-  # The ios job is removed for a different reason: felectronic_dnie_ios does
-  # not link yet (the j2objc runtime, libjre_emul.a, is not vendored in this
-  # repository), so an iOS end-to-end run cannot pass. Restore it once that
-  # is resolved.
+  # End-to-end runs use Flutter's integration_test. The plugin supports Android
+  # and iOS only. Emulators and simulators have no NFC, so these prove that the
+  # app starts and that every operation fails as it should without it.
   android:
     # ubuntu-latest, not macos-latest: reactivecircus/android-emulator-runner
     # needs hardware acceleration, and GitHub's macOS runners are now ARM,
@@ -57,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           # Java 17: current Android Gradle Plugin versions reject Java 11.
@@ -116,5 +110,75 @@ jobs:
             adb wait-for-device
             adb devices
             flutter devices
-            flutter test integration_test
+            flutter test integration_test/app_test.dart
+            flutter test integration_test/dnie_without_nfc_test.dart
           working-directory: felectronic_dnie/example
+
+  kotlin:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: felectronic_dnie/example
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          # Lint, which release builds run, crashes on 17.
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+
+      # Writes local.properties and the Gradle wrapper, which Git ignores.
+      - name: Build the example
+        run: flutter build apk --release --target-platform android-arm64
+
+      # jmulticard names these classes in strings only, so R8 removes them
+      # unless the plugin's consumer rules keep them.
+      - name: Check that R8 kept the DNIe key store
+        run: |
+          DEXDUMP=$(ls "$ANDROID_HOME"/build-tools/*/dexdump | tail -1)
+          unzip -q build/app/outputs/flutter-apk/app-release.apk 'classes*.dex' -d dex
+          "$DEXDUMP" dex/classes*.dex > classes.txt
+          grep -q "Les/gob/jmulticard/jse/provider/DnieKeyStoreImpl;" classes.txt
+          grep -q 'Les/gob/jmulticard/jse/provider/DnieSignatureImpl$Sha512;' classes.txt
+
+      - name: Run the Kotlin tests
+        working-directory: felectronic_dnie/example/android
+        run: ./gradlew :felectronic_dnie_android:testDebugUnitTest
+
+  ios:
+    runs-on: macos-latest
+
+    defaults:
+      run:
+        working-directory: felectronic_dnie/example
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+
+      - name: Build for the simulator
+        run: flutter build ios --simulator --debug
+
+      - name: Run the Swift tests
+        working-directory: felectronic_dnie/example/ios
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild test -workspace Runner.xcworkspace -scheme Runner \
+            -destination "id=$DEVICE" -only-testing:RunnerTests
+
+      - name: Run the end-to-end tests
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$DEVICE" || true
+          flutter test integration_test/app_test.dart -d "$DEVICE"
+          flutter test integration_test/dnie_without_nfc_test.dart -d "$DEVICE"

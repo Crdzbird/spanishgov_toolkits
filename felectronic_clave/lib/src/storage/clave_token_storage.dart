@@ -9,7 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 class ClaveTokenStorage {
   /// Creates a token storage with the given [FlutterSecureStorage] instance.
   ClaveTokenStorage([FlutterSecureStorage? storage])
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 
@@ -93,9 +93,9 @@ class ClaveTokenStorage {
   /// Call this once an elevation has succeeded: the backup describes a session
   /// that has been replaced, and keeping it lets a later failure resurrect it.
   Future<void> clearBackup() => Future.wait([
-        _storage.delete(key: _backupAccessKey),
-        _storage.delete(key: _backupRefreshKey),
-      ]);
+    _storage.delete(key: _backupAccessKey),
+    _storage.delete(key: _backupRefreshKey),
+  ]);
 
   // --- Document (for Cl@ve Movil) ---
 
@@ -110,9 +110,9 @@ class ClaveTokenStorage {
 
   /// Deletes all tokens and cached data.
   Future<void> clearAll() => Future.wait([
-        deleteAccessToken(),
-        deleteRefreshToken(),
-        clearBackup(),
-        _storage.delete(key: _documentKey),
-      ]);
+    deleteAccessToken(),
+    deleteRefreshToken(),
+    clearBackup(),
+    _storage.delete(key: _documentKey),
+  ]);
 }

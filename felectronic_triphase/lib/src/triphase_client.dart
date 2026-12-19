@@ -85,7 +85,7 @@ class TriphaseClient {
 
     session.attachSignature(await signPkcs1(session.payloadToSign));
 
-    return postSign(
+    return await postSign(
       document: document,
       certificateBase64: certificateBase64,
       session: session,

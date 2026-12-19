@@ -26,9 +26,7 @@ enum ClaveValidationError {
   contrastSupportRequired('Support number is required.'),
 
   /// Support number does not match C/E + 8 digits format.
-  contrastSupportInvalid(
-    'Enter a valid support number (C/E + 8 digits).',
-  );
+  contrastSupportInvalid('Enter a valid support number (C/E + 8 digits).');
 
   /// {@macro clave_validation_error}
   const ClaveValidationError(this.message);

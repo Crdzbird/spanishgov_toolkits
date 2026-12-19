@@ -13,6 +13,7 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import java.lang.ref.WeakReference
+import kotlin.coroutines.suspendCoroutine
 
 /** Answers the Pigeon API. The card work itself is in [DnieCard]. */
 class ElectronicDniePlugin : FlutterPlugin, FelectronicDnieHostApi, ActivityAware {
@@ -29,69 +30,51 @@ class ElectronicDniePlugin : FlutterPlugin, FelectronicDnieHostApi, ActivityAwar
         FelectronicDnieHostApi.setUp(binding.binaryMessenger, null)
     }
 
-    override fun sign(
+    override suspend fun sign(
         data: ByteArray,
         can: String,
         pin: String,
         timeout: Long,
         certificateType: String,
-        callback: (Result<DnieSignedDataMessage>) -> Unit,
-    ) = onCard(timeout, callback) {
+    ) = onCard(timeout) {
         it.sign(data, CardCredentials(can, pin, certificateType)).toMessage()
     }
 
-    override fun signCades(
+    override suspend fun signCades(
         data: ByteArray,
         can: String,
         pin: String,
         timeout: Long,
         certificateType: String,
-        callback: (Result<DnieSignedDataMessage>) -> Unit,
-    ) = onCard(timeout, callback) {
+    ) = onCard(timeout) {
         it.signCades(data, CardCredentials(can, pin, certificateType)).toMessage()
     }
 
-    override fun readCertificate(
+    override suspend fun readCertificate(
         can: String,
         pin: String,
         timeout: Long,
         certificateType: String,
-        callback: (Result<DnieSignedDataMessage>) -> Unit,
-    ) = onCard(timeout, callback) {
+    ) = onCard(timeout) {
         it.readCertificate(CardCredentials(can, pin, certificateType)).toMessage()
     }
 
-    override fun verifyPin(
+    override suspend fun verifyPin(
         can: String,
         pin: String,
         timeout: Long,
         certificateType: String,
-        callback: (Result<Unit>) -> Unit,
-    ) = onCard(timeout, callback) {
-        it.verifyPin(CardCredentials(can, pin, certificateType))
-    }
+    ) = onCard(timeout) { it.verifyPin(CardCredentials(can, pin, certificateType)) }
 
-    override fun probeCard(
-        timeout: Long,
-        callback: (Result<DnieCardProbeMessage>) -> Unit,
-    ) = onCard(timeout, callback) { it.probe() }
+    override suspend fun probeCard(timeout: Long) = onCard(timeout) { it.probe() }
 
-    override fun stopSign(callback: (Result<Unit>) -> Unit) {
-        operations.cancel()
-        callback(Result.success(Unit))
-    }
+    override suspend fun stopSign() = operations.cancel()
 
-    override fun checkNfcAvailability(
-        callback: (Result<DnieNfcStatusMessage>) -> Unit,
-    ) {
+    override suspend fun checkNfcAvailability(): DnieNfcStatusMessage {
         val adapter = activity.get()?.let { NfcAdapter.getDefaultAdapter(it) }
-        callback(
-            Result.success(
-                DnieNfcStatusMessage(
-                    isAvailable = adapter != null,
-                    isEnabled = adapter?.isEnabled ?: false,
-                ),
-            ),
+        return DnieNfcStatusMessage(
+            isAvailable = adapter != null,
+            isEnabled = adapter?.isEnabled ?: false,
         )
     }
 
@@ -109,24 +92,20 @@ class ElectronicDniePlugin : FlutterPlugin, FelectronicDnieHostApi, ActivityAwar
 
     override fun onDetachedFromActivityForConfigChanges() = onDetachedFromActivity()
 
-    /** Waits for a card, runs [work] on it and answers [callback] once. */
-    private fun <R> onCard(
-        timeout: Long,
-        callback: (Result<R>) -> Unit,
-        work: suspend (DnieCard) -> R,
-    ) {
-        val current = activity.get()
-        if (current == null) {
-            val message = "Cannot call method when not attached to activity"
-            callback(Result.failure(FlutterError("NO_ACTIVITY", message)))
-            return
-        }
-        operations.run<Tag, R>(
-            reader = NfcCardReader(current),
-            timeoutSeconds = timeout,
-            onResult = { callback(it.withDartErrors()) },
-            work = { tag -> work(DnieCard(tag)) },
+    /** Waits for a card and runs [work] on it. */
+    private suspend fun <R> onCard(timeout: Long, work: suspend (DnieCard) -> R): R {
+        val current = activity.get() ?: throw FlutterError(
+            "NO_ACTIVITY",
+            "Cannot call method when not attached to activity",
         )
+        return suspendCoroutine { caller ->
+            operations.run<Tag, R>(
+                reader = NfcCardReader(current),
+                timeoutSeconds = timeout,
+                onResult = { caller.resumeWith(it.withDartErrors()) },
+                work = { tag -> work(DnieCard(tag)) },
+            )
+        }
     }
 
     private fun <R> Result<R>.withDartErrors(): Result<R> = fold(

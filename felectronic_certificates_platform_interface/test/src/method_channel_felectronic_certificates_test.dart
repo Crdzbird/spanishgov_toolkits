@@ -32,10 +32,10 @@ void main() {
       // Names, expiry and usages all come out of the DER now.
       expect(result.first.holderName, 'CADUCADO - GARCIA GARCIA, JUAN');
       expect(result.first.expirationDate, DateTime.utc(2021));
-      expect(
-        result.first.usages,
-        [CertKeyUsage.authentication, CertKeyUsage.signing],
-      );
+      expect(result.first.usages, [
+        CertKeyUsage.authentication,
+        CertKeyUsage.signing,
+      ]);
     });
 
     test('getAllCertificates filters out null entries', () async {
@@ -208,9 +208,7 @@ class _MockHostApi implements FelectronicCertificatesHostApi {
       selectCertificateResult;
 
   @override
-  Future<void> setDefaultCertificateBySerialNumber(
-    String serialNumber,
-  ) async {
+  Future<void> setDefaultCertificateBySerialNumber(String serialNumber) async {
     lastSetSerial = serialNumber;
   }
 

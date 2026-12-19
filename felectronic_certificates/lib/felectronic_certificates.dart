@@ -112,7 +112,10 @@ Future<Uint8List> signWithDefaultCertificate(
   String extraParams = TriphaseRequests.defaultExtraParams,
 }) async {
   if (format == null) {
-    return _platform.signWithDefaultCertificate(data, algorithm: algorithm);
+    return await _platform.signWithDefaultCertificate(
+      data,
+      algorithm: algorithm,
+    );
   }
   final session = await CertificateSession.fromDefault();
   if (session == null) {
@@ -120,7 +123,7 @@ Future<Uint8List> signWithDefaultCertificate(
       'an advanced signature needs a default certificate, and none is set',
     );
   }
-  return session.sign(
+  return await session.sign(
     data,
     algorithm: algorithm,
     format: format,

@@ -48,19 +48,18 @@ class ClaveHttpClient {
     required String document,
     required String contrast,
     String? clientSecret,
-  }) =>
-      _postJson(
-        url,
-        {
-          'Content-Type': 'application/json',
-          'client_id': clientId,
-          if (clientSecret != null) 'client_secret': clientSecret,
-        },
-        ClaveKeyValues.envelope({
-          ClaveKeyValues.document: document,
-          ClaveKeyValues.contrast: contrast,
-        }),
-      );
+  }) => _postJson(
+    url,
+    {
+      'Content-Type': 'application/json',
+      'client_id': clientId,
+      if (clientSecret != null) 'client_secret': clientSecret,
+    },
+    ClaveKeyValues.envelope({
+      ClaveKeyValues.document: document,
+      ClaveKeyValues.contrast: contrast,
+    }),
+  );
 
   /// Validates a Cl@ve Movil notification code (polls for user approval).
   ///
@@ -71,18 +70,14 @@ class ClaveHttpClient {
     required String nif,
     required String tokenClaveMovil,
     String? clientSecret,
-  }) =>
-      _postForm(
-        url,
-        {
-          'grant_type': 'password',
-          'nif': nif,
-          'token_clave_movil': tokenClaveMovil,
-          'idp': 'AEAT',
-          'client_id': clientId,
-          if (clientSecret != null) 'client_secret': clientSecret,
-        },
-      );
+  }) => _postForm(url, {
+    'grant_type': 'password',
+    'nif': nif,
+    'token_clave_movil': tokenClaveMovil,
+    'idp': 'AEAT',
+    'client_id': clientId,
+    if (clientSecret != null) 'client_secret': clientSecret,
+  });
 
   /// Reads the userInfo endpoint for the given [accessToken].
   ///
@@ -93,8 +88,7 @@ class ClaveHttpClient {
   Future<Map<String, dynamic>> getUserInfo({
     required String url,
     required String accessToken,
-  }) =>
-      _getJson(url, {'Authorization': 'Bearer $accessToken'});
+  }) => _getJson(url, {'Authorization': 'Bearer $accessToken'});
 
   /// Posts a logout request. Returns whether the server accepted it.
   ///
@@ -258,11 +252,11 @@ abstract final class ClaveKeyValues {
 
   /// Wraps [values] into the `params` envelope.
   static Map<String, Object?> envelope(Map<String, String> values) => {
-        'params': [
-          for (final entry in values.entries)
-            {'key': entry.key, 'value': entry.value},
-        ],
-      };
+    'params': [
+      for (final entry in values.entries)
+        {'key': entry.key, 'value': entry.value},
+    ],
+  };
 
   /// Reads [key] out of an envelope, tolerating a flat object too.
   ///

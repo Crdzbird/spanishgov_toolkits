@@ -8,7 +8,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 class MockFelectronicCertificatesPlatform extends Mock
     with MockPlatformInterfaceMixin
-    implements FelectronicCertificatesPlatform {}
+    implements FelectronicCertificatesPlatform;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -37,9 +37,8 @@ void main() {
   group('felectronic_certificates', () {
     group('getAllCertificates', () {
       test('delegates to platform', () async {
-        when(
-          () => mockPlatform.getAllCertificates(),
-        ).thenAnswer((_) async => [testCertificate]);
+        when(() => mockPlatform.getAllCertificates())
+            .thenAnswer((_) async => [testCertificate]);
 
         final result = await getAllCertificates();
 
@@ -50,9 +49,8 @@ void main() {
 
     group('getDefaultCertificate', () {
       test('delegates to platform', () async {
-        when(
-          () => mockPlatform.getDefaultCertificate(),
-        ).thenAnswer((_) async => testCertificate);
+        when(() => mockPlatform.getDefaultCertificate())
+            .thenAnswer((_) async => testCertificate);
 
         final result = await getDefaultCertificate();
 
@@ -61,9 +59,8 @@ void main() {
       });
 
       test('returns null when none selected', () async {
-        when(
-          () => mockPlatform.getDefaultCertificate(),
-        ).thenAnswer((_) async => null);
+        when(() => mockPlatform.getDefaultCertificate())
+            .thenAnswer((_) async => null);
 
         final result = await getDefaultCertificate();
 
@@ -73,9 +70,8 @@ void main() {
 
     group('selectDefaultCertificate', () {
       test('delegates to platform', () async {
-        when(
-          () => mockPlatform.selectDefaultCertificate(),
-        ).thenAnswer((_) async => testCertificate);
+        when(() => mockPlatform.selectDefaultCertificate())
+            .thenAnswer((_) async => testCertificate);
 
         final result = await selectDefaultCertificate();
 
@@ -86,25 +82,20 @@ void main() {
 
     group('setDefaultCertificateBySerialNumber', () {
       test('delegates to platform', () async {
-        when(
-          () => mockPlatform.setDefaultCertificateBySerialNumber(
-            any(),
-          ),
-        ).thenAnswer((_) async {});
+        when(() => mockPlatform.setDefaultCertificateBySerialNumber(any()))
+            .thenAnswer((_) async {});
 
         await setDefaultCertificateBySerialNumber('abc123');
 
-        verify(
-          () => mockPlatform.setDefaultCertificateBySerialNumber('abc123'),
-        ).called(1);
+        verify(() => mockPlatform.setDefaultCertificateBySerialNumber('abc123'))
+            .called(1);
       });
     });
 
     group('clearDefaultCertificate', () {
       test('delegates to platform', () async {
-        when(
-          () => mockPlatform.clearDefaultCertificate(),
-        ).thenAnswer((_) async {});
+        when(() => mockPlatform.clearDefaultCertificate())
+            .thenAnswer((_) async {});
 
         await clearDefaultCertificate();
 
@@ -126,11 +117,7 @@ void main() {
         );
 
         expect(result, Uint8List.fromList([10, 20]));
-        verify(
-          () => mockPlatform.signWithDefaultCertificate(
-            any(),
-          ),
-        ).called(1);
+        verify(() => mockPlatform.signWithDefaultCertificate(any())).called(1);
       });
 
       test('passes custom algorithm', () async {
@@ -183,9 +170,8 @@ void main() {
 
     group('deleteDefaultCertificate', () {
       test('delegates to platform', () async {
-        when(
-          () => mockPlatform.deleteDefaultCertificate(),
-        ).thenAnswer((_) async {});
+        when(() => mockPlatform.deleteDefaultCertificate())
+            .thenAnswer((_) async {});
 
         await deleteDefaultCertificate();
 
@@ -195,15 +181,13 @@ void main() {
 
     group('deleteCertificateBySerialNumber', () {
       test('delegates to platform', () async {
-        when(
-          () => mockPlatform.deleteCertificateBySerialNumber(any()),
-        ).thenAnswer((_) async {});
+        when(() => mockPlatform.deleteCertificateBySerialNumber(any()))
+            .thenAnswer((_) async {});
 
         await deleteCertificateBySerialNumber('abc123');
 
-        verify(
-          () => mockPlatform.deleteCertificateBySerialNumber('abc123'),
-        ).called(1);
+        verify(() => mockPlatform.deleteCertificateBySerialNumber('abc123'))
+            .called(1);
       });
     });
   });

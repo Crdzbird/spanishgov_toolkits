@@ -24,7 +24,6 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.Response
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.OutputStreamWriter
@@ -44,7 +43,6 @@ class TriPhaseSignerManager(isDebug: Boolean) {
     private val retrofit = Retrofit.Builder()
         .baseUrl("https://firmamovil-appfactory.redsara.es")
         .client(client)
-        .addConverterFactory(GsonConverterFactory.create())
         .build()
     private val service = retrofit.create(SignerService::class.java)
 

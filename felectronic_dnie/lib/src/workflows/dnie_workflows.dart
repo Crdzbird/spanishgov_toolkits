@@ -17,7 +17,7 @@ Future<SignedData> probeAndSign({
 }) async {
   final probe = await dnie.probeCard(timeout: timeout);
   if (!probe.isValidDnie) throw const DnieNotDnieError();
-  return dnie.sign(
+  return await dnie.sign(
     data: data,
     can: can,
     pin: pin,
