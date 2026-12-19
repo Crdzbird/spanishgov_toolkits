@@ -1,3 +1,1 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="es.gob.electronic_certificates">
-</manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

@@ -2,265 +2,121 @@ import Flutter
 import Foundation
 import Security
 
-extension CertSignAlgorithmMessage {
-    /// The Security framework algorithm for this wire value.
-    ///
-    /// Exhaustive with no `default` branch: adding a case to the Pigeon
-    /// schema becomes a compile error here instead of silently falling back
-    /// to SHA-256/RSA, which previously meant an EC algorithm could be signed
-    /// with RSA parameters and fail with an opaque Security error.
-    var secKeyAlgorithm: SecKeyAlgorithm {
-        switch self {
-        case .sha256rsa: return .rsaSignatureMessagePKCS1v15SHA256
-        case .sha384rsa: return .rsaSignatureMessagePKCS1v15SHA384
-        case .sha512rsa: return .rsaSignatureMessagePKCS1v15SHA512
-        case .sha256ec: return .ecdsaSignatureMessageX962SHA256
-        case .sha384ec: return .ecdsaSignatureMessageX962SHA384
-        case .sha512ec: return .ecdsaSignatureMessageX962SHA512
-        }
-    }
-}
-
-/// iOS implementation of the felectronic_certificates plugin.
+/// Answers the Pigeon API with the identities in the Keychain.
 ///
-/// Uses ``KeychainCertificateManager`` for all Keychain operations
-/// and stores the default certificate selection in ``UserDefaults``.
-public class FelectronicCertificatesPlugin: NSObject, FlutterPlugin, FelectronicCertificatesHostApi {
-
-    private let manager = KeychainCertificateManager()
-
+/// None of these run on the main thread: the Keychain blocks, and building a
+/// certificate chain can use the network.
+public final class FelectronicCertificatesPlugin: NSObject, FlutterPlugin, FelectronicCertificatesHostApi {
     private static let defaultSerialKey = "felectronic_certificates_default_serial"
+    private let keychain = Keychain()
 
-    // MARK: - FlutterPlugin
+    private var defaultSerial: String? {
+        get { UserDefaults.standard.string(forKey: Self.defaultSerialKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.defaultSerialKey) }
+    }
 
     public static func register(with registrar: FlutterPluginRegistrar) {
-        let instance = FelectronicCertificatesPlugin()
         FelectronicCertificatesHostApiSetup.setUp(
             binaryMessenger: registrar.messenger(),
-            api: instance
+            api: FelectronicCertificatesPlugin()
         )
     }
 
-    // MARK: - FelectronicCertificatesHostApi
-
-    func getAllCertificates(completion: @escaping (Result<[DeviceCertificateMessage?], any Error>) -> Void) {
-        let identities = manager.getAllIdentities()
-        let messages: [DeviceCertificateMessage?] = identities.compactMap { identity, attrs in
-            guard let info = manager.getCertificateInfo(identity: identity) else { return nil }
-            return mapToMessage(info: info, attrs: attrs)
-        }
-        completion(.success(messages))
+    func getAllCertificates() async throws -> [DeviceCertificateMessage?] {
+        keychain.identities().map(\.message)
     }
 
-    func getDefaultCertificate(completion: @escaping (Result<DeviceCertificateMessage?, any Error>) -> Void) {
-        guard let serial = UserDefaults.standard.string(
-            forKey: FelectronicCertificatesPlugin.defaultSerialKey
-        ) else {
-            completion(.success(nil))
-            return
-        }
-
-        // Serials persisted by earlier versions used the DER spelling
-        // (with the sign-pad byte), so compare canonically.
-        let wanted = KeychainCertificateManager.canonicalSerial(serial)
-        let identities = manager.getAllIdentities()
-        for (identity, attrs) in identities {
-            if let info = manager.getCertificateInfo(identity: identity),
-               info.serialNumber == wanted {
-                completion(.success(mapToMessage(info: info, attrs: attrs)))
-                return
-            }
-        }
-        completion(.success(nil))
+    func getDefaultCertificate() async throws -> DeviceCertificateMessage? {
+        guard let defaultSerial else { return nil }
+        return try? keychain.identity(serialNumber: defaultSerial).message
     }
 
-    func selectDefaultCertificate(completion: @escaping (Result<DeviceCertificateMessage?, any Error>) -> Void) {
-        // iOS does not have a built-in certificate picker like Android.
-        // Return all available identities. If only one exists, auto-select it.
-        // If multiple exist, select the first one (Dart layer can present
-        // a custom picker using getAllCertificates + setDefaultCertificateBySerialNumber).
-        let identities = manager.getAllIdentities()
-        guard let (identity, attrs) = identities.first,
-              let info = manager.getCertificateInfo(identity: identity)
-        else {
-            completion(.success(nil))
-            return
-        }
-
-        UserDefaults.standard.set(
-            info.serialNumber,
-            forKey: FelectronicCertificatesPlugin.defaultSerialKey
-        )
-        completion(.success(mapToMessage(info: info, attrs: attrs)))
+    /// iOS has no certificate picker, so this takes the first one. The Dart
+    /// side offers `showCertificatePicker` to let the user choose.
+    func selectDefaultCertificate() async throws -> DeviceCertificateMessage? {
+        guard let first = keychain.identities().first else { return nil }
+        defaultSerial = first.serialNumber
+        return first.message
     }
 
-    func setDefaultCertificateBySerialNumber(
-        serialNumber: String,
-        completion: @escaping (Result<Void, any Error>) -> Void
-    ) {
-        UserDefaults.standard.set(
-            serialNumber,
-            forKey: FelectronicCertificatesPlugin.defaultSerialKey
-        )
-        completion(.success(()))
+    func setDefaultCertificateBySerialNumber(serialNumber: String) async throws {
+        try reporting { defaultSerial = try keychain.identity(serialNumber: serialNumber).serialNumber }
     }
 
-    func clearDefaultCertificate(completion: @escaping (Result<Void, any Error>) -> Void) {
-        UserDefaults.standard.removeObject(
-            forKey: FelectronicCertificatesPlugin.defaultSerialKey
-        )
-        completion(.success(()))
+    func clearDefaultCertificate() async throws {
+        defaultSerial = nil
     }
 
     func signWithDefaultCertificate(
         data: FlutterStandardTypedData,
-        algorithm: CertSignAlgorithmMessage,
-        completion: @escaping (Result<FlutterStandardTypedData, any Error>) -> Void
-    ) {
-        guard let serial = UserDefaults.standard.string(
-            forKey: FelectronicCertificatesPlugin.defaultSerialKey
-        ) else {
-            completion(.failure(PigeonError(
-                code: "NotSelectedCertificate",
-                message: "No default certificate selected",
-                details: nil
-            )))
-            return
-        }
+        algorithm: CertSignAlgorithmMessage
+    ) async throws -> FlutterStandardTypedData {
+        try await signWithCertificate(
+            serialNumber: reporting(requireDefault),
+            data: data,
+            algorithm: algorithm
+        )
+    }
 
-        let wanted = KeychainCertificateManager.canonicalSerial(serial)
-        let identities = manager.getAllIdentities()
-        for (identity, _) in identities {
-            if let info = manager.getCertificateInfo(identity: identity),
-               info.serialNumber == wanted {
-                do {
-                    let signature = try manager.sign(
-                        data: data.data,
-                        algorithm: algorithm.secKeyAlgorithm,
-                        identity: identity
-                    )
-                    completion(.success(
-                        FlutterStandardTypedData(bytes: signature)
-                    ))
-                } catch {
-                    completion(.failure(Self.pigeonError(from: error)))
-                }
-                return
-            }
+    func signWithCertificate(
+        serialNumber: String,
+        data: FlutterStandardTypedData,
+        algorithm: CertSignAlgorithmMessage
+    ) async throws -> FlutterStandardTypedData {
+        try reporting {
+            let identity = try keychain.identity(serialNumber: serialNumber)
+            return try FlutterStandardTypedData(
+                bytes: identity.sign(data.data, algorithm.secKeyAlgorithm)
+            )
         }
-
-        completion(.failure(PigeonError(
-            code: "CertificateNotFound",
-            message: "Default certificate not found in Keychain",
-            details: nil
-        )))
     }
 
     func importCertificate(
         pkcs12Data: FlutterStandardTypedData,
         password: String?,
-        alias: String?,
-        completion: @escaping (Result<Void, any Error>) -> Void
-    ) {
+        alias: String?
+    ) async throws {
+        try reporting {
+            try keychain.importPKCS12(pkcs12Data.data, password: password, label: alias)
+        }
+    }
+
+    func deleteDefaultCertificate() async throws {
+        try await deleteCertificateBySerialNumber(serialNumber: reporting(requireDefault))
+    }
+
+    func deleteCertificateBySerialNumber(serialNumber: String) async throws {
+        try reporting { try keychain.delete(keychain.identity(serialNumber: serialNumber)) }
+        guard let defaultSerial,
+              CertificateSerial.canonical(defaultSerial) == CertificateSerial.canonical(serialNumber)
+        else { return }
+        self.defaultSerial = nil
+    }
+
+    private func requireDefault() throws -> String {
+        guard let defaultSerial else { throw CertificateFailure.noDefault }
+        return defaultSerial
+    }
+
+    /// Gives a `CertificateFailure` the code Dart knows it by.
+    private func reporting<Value>(_ action: () throws -> Value) throws -> Value {
         do {
-            try manager.importPKCS12(
-                data: pkcs12Data.data,
-                password: password,
-                alias: alias
-            )
-            completion(.success(()))
-        } catch {
-            completion(.failure(Self.pigeonError(from: error)))
+            return try action()
+        } catch let failure as CertificateFailure {
+            throw PigeonError(code: failure.code, message: failure.message, details: nil)
         }
     }
+}
 
-    func deleteDefaultCertificate(
-        completion: @escaping (Result<Void, any Error>) -> Void
-    ) {
-        guard let serial = UserDefaults.standard.string(
-            forKey: FelectronicCertificatesPlugin.defaultSerialKey
-        ) else {
-            completion(.failure(PigeonError(
-                code: "NotSelectedCertificate",
-                message: "No default certificate selected",
-                details: nil
-            )))
-            return
-        }
-
-        do {
-            try manager.deleteIdentity(serialNumber: serial)
-            UserDefaults.standard.removeObject(
-                forKey: FelectronicCertificatesPlugin.defaultSerialKey
-            )
-            completion(.success(()))
-        } catch {
-            completion(.failure(Self.pigeonError(from: error)))
-        }
-    }
-
-    func deleteCertificateBySerialNumber(
-        serialNumber: String,
-        completion: @escaping (Result<Void, any Error>) -> Void
-    ) {
-        do {
-            try manager.deleteIdentity(serialNumber: serialNumber)
-            // Clear default if it was the deleted certificate
-            let storedDefault = UserDefaults.standard.string(
-                forKey: FelectronicCertificatesPlugin.defaultSerialKey
-            )
-            if let stored = storedDefault,
-               KeychainCertificateManager.canonicalSerial(stored)
-                   == KeychainCertificateManager.canonicalSerial(serialNumber) {
-                UserDefaults.standard.removeObject(
-                    forKey: FelectronicCertificatesPlugin.defaultSerialKey
-                )
-            }
-            completion(.success(()))
-        } catch {
-            completion(.failure(Self.pigeonError(from: error)))
-        }
-    }
-
-    // MARK: - Helpers
-
-    /// Translates a Swift error into the Pigeon error Dart maps to a
-    /// ``CertificateError``.
-    ///
-    /// ``CertificateFailure`` carries its own stable wire code; anything else
-    /// is reported as `UnknownError` rather than being guessed at from a
-    /// display string.
-    private static func pigeonError(from error: Error) -> PigeonError {
-        if let failure = error as? CertificateFailure {
-            return PigeonError(
-                code: failure.code,
-                message: failure.message,
-                details: nil
-            )
-        }
-        return PigeonError(
-            code: "UnknownError",
-            message: error.localizedDescription,
-            details: nil
-        )
-    }
-
-
-    /// Builds the Pigeon message from the natively-sourced facts.
-    ///
-    /// Only the serial, the Keychain label and the DER cross the boundary.
-    /// Dart decodes everything else from `encoded` via `felectronic_x509`.
-    private func mapToMessage(
-        info: CertificateInfo,
-        attrs: [String: Any]
-    ) -> DeviceCertificateMessage {
+private extension KeychainIdentity {
+    /// Only what the Keychain alone knows. Dart decodes the rest from `encoded`.
+    var message: DeviceCertificateMessage {
+        let chain = copyChain()
         return DeviceCertificateMessage(
-            serialNumber: info.serialNumber,
-            alias: attrs[kSecAttrLabel as String] as? String,
-            encoded: FlutterStandardTypedData(bytes: info.encoded),
-            chain: info.chain.isEmpty
-                ? nil
-                : info.chain.map { FlutterStandardTypedData(bytes: $0) }
+            serialNumber: serialNumber,
+            alias: label,
+            encoded: FlutterStandardTypedData(bytes: encoded),
+            chain: chain.isEmpty ? nil : chain.map { FlutterStandardTypedData(bytes: $0) }
         )
     }
 }

@@ -17,6 +17,7 @@ final class FakeCertificatesPlatform extends FelectronicCertificatesPlatform
 
   final List<DeviceCertificate> certificates = [];
   final List<String> deleted = [];
+  final List<String> signedWith = [];
   String? defaultSerial;
   DeviceCertificate? pickedByNativePicker;
 
@@ -37,6 +38,16 @@ final class FakeCertificatesPlatform extends FelectronicCertificatesPlatform
 
   @override
   Future<void> clearDefaultCertificate() async => defaultSerial = null;
+
+  @override
+  Future<Uint8List> signWithCertificate(
+    String serialNumber,
+    Uint8List data, {
+    CertSignAlgorithm algorithm = CertSignAlgorithm.sha256rsa,
+  }) {
+    signedWith.add(serialNumber);
+    return signWithDefaultCertificate(data, algorithm: algorithm);
+  }
 
   @override
   Future<Uint8List> signWithDefaultCertificate(

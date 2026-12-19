@@ -2,6 +2,15 @@
 
 ## 1.1.0
 
+- `signWithCertificate` signs with a certificate by its serial number, whichever
+  one is the default.
+- `CertificateSession.sign` always uses the session's own certificate. It used
+  the default, so if that had changed since, it signed with one key and sent the
+  chain of another.
+- Android needs no setup: the `:certificate-signer` module is gone, and you can
+  remove it from `settings.gradle.kts`. Android 7 (API 24) is enough.
+- `setDefaultCertificateBySerialNumber` throws `CertNotFoundError` for a serial
+  number the device does not have, rather than accepting it.
 - Requires Flutter 3.47 and Dart 3.13. The certificate picker imports Material
   from `material_ui`, since Flutter deprecated `package:flutter/material.dart`
   after 3.47.

@@ -1,5 +1,4 @@
 import 'package:felectronic_certificates_platform_interface/felectronic_certificates_platform_interface.dart';
-import 'package:felectronic_certificates_platform_interface/src/method_channel_felectronic_certificates.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -282,6 +281,7 @@ void main() {
 
 /// Stub host API capturing what crosses the boundary.
 class _StubHostApi implements FelectronicCertificatesHostApi {
+  String? lastSignSerial;
   List<DeviceCertificateMessage?>? allCertificatesResult;
   String? lastSetSerial;
   String? lastDeleteSerial;
@@ -314,6 +314,16 @@ class _StubHostApi implements FelectronicCertificatesHostApi {
 
   @override
   Future<void> clearDefaultCertificate() async => throw UnimplementedError();
+
+  @override
+  Future<Uint8List> signWithCertificate(
+    String serialNumber,
+    Uint8List data,
+    CertSignAlgorithmMessage algorithm,
+  ) {
+    lastSignSerial = serialNumber;
+    return signWithDefaultCertificate(data, algorithm);
+  }
 
   @override
   Future<Uint8List> signWithDefaultCertificate(

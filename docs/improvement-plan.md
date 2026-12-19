@@ -27,11 +27,11 @@ correctness comes first.
 |---|---|---|---|
 | 1 | DNIe correctness | PIN check, release builds, lost errors, leaked keys | Done |
 | 2 | Toolchain and CI | Dependencies, native SDK levels, native tests in CI | Done |
-| 3 | Certificates | Signing with the wrong key, false import results, duplicated classes | Planned |
+| 3 | Certificates | Signing with the wrong key, a password on screen, false import results | Done |
 | 4 | X.509 | Dropped extensions, accents, quadratic integers | Planned |
 | 5 | Cl@ve | Lost sessions, polling, repeated discovery | Planned |
 | 6 | Three-phase signing | Silent failures, memory, the second Kotlin implementation | Planned |
-| 7 | iOS size | One copy of the runtime | Planned |
+| 7 | iOS size | One copy of the runtime | Done, with phase 3 |
 | 8 | Web and desktop | Which packages can run there, and making them do it | Planned |
 | 9 | Benchmark | Against the published versions and other libraries | Planned |
 
@@ -66,10 +66,16 @@ correctness comes first.
 
 ### 3. Certificates
 
-Sign with the certificate the caller chose, by serial number: Android prefers
-its last picked one, and a session can sign with one key and send the chain of
-another. Report a cancelled import as cancelled. Replace the two identical
-platform classes with one shared class, as the DNIe packages already do.
+| Before | After |
+|---|---|
+| On Android, the system installer showed the password of an imported certificate as its suggested name | The name is the alias, or nothing |
+| `CertificateSession` signed with the current default and sent its own chain, which could belong to another certificate | It signs with its own certificate |
+| Android signed with the last certificate picked, not the one set as default | It uses the default |
+| An import succeeded as soon as the Android installer opened | It reports whether it was installed, cancelled, or had a wrong password |
+| Apps had to add a Gradle module for a prebuilt AAR | Nothing to add |
+| iOS evaluated the trust of every certificate, on the main thread, to find one | It compares serial numbers, off the main thread |
+| iOS needed CocoaPods | Swift Package Manager works too |
+| Two identical Dart classes, a 613 line plugin and a 518 line Keychain class | One shared class, and no hand-written file over 160 lines |
 
 ### 4. X.509
 
@@ -92,7 +98,18 @@ nothing. Encode the document once: a 20 MB one needs 368 MB today.
 
 ### 7. iOS size
 
-Link the Java runtime once, which should remove about a third of the app.
+| Release app | Before | After |
+|---|---|---|
+| App bundle | 101.4 MB | 60.7 MB |
+| Cost of the plugin | 87.4 MB | 46.7 MB |
+
+The Java runtime is linked once, into the app. This came with phase 3, because
+the same double linking made the first clean build fail, and removing the
+certificates plugin from CocoaPods made that happen every time.
+
+What is left is the runtime itself. It is loaded whole, because it finds some
+classes by name. Leaving parts out could break a card operation in a way no
+test here would show, so it waits for the native Swift port to replace it.
 
 ### 8. Web and desktop
 

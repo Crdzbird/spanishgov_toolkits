@@ -10,6 +10,7 @@ export 'package:felectronic_x509/felectronic_x509.dart';
 
 export 'src/errors/certificate_error.dart';
 export 'src/generated/messages.g.dart';
+export 'src/method_channel_felectronic_certificates.dart';
 export 'src/models/cert_key_usage.dart';
 export 'src/models/cert_sign_algorithm.dart';
 export 'src/models/device_certificate.dart';
@@ -20,13 +21,7 @@ export 'src/utils/certificate_serial.dart';
 /// The interface that implementations of felectronic_certificates must
 /// implement.
 ///
-/// Platform implementations should extend this class
-/// rather than implement it as `FelectronicCertificates`.
-///
-/// Extending this class (using `extends`) ensures that the subclass will get
-/// the default implementation, while platform implementations that
-/// `implements` this interface will be broken by newly added
-/// [FelectronicCertificatesPlatform] methods.
+/// Extend this class rather than implement it, so new methods do not break you.
 /// {@endtemplate}
 abstract class FelectronicCertificatesPlatform extends PlatformInterface {
   /// {@macro felectronic_certificates_platform}
@@ -37,14 +32,10 @@ abstract class FelectronicCertificatesPlatform extends PlatformInterface {
   static FelectronicCertificatesPlatform _instance =
       MethodChannelFelectronicCertificates();
 
-  /// The default instance of [FelectronicCertificatesPlatform] to use.
-  ///
-  /// Defaults to [MethodChannelFelectronicCertificates].
+  /// The instance in use, [MethodChannelFelectronicCertificates] by default.
   static FelectronicCertificatesPlatform get instance => _instance;
 
-  /// Platform-specific plugins should set this with their own
-  /// platform-specific class that extends [FelectronicCertificatesPlatform]
-  /// when they register themselves.
+  /// Set by each platform implementation when it registers itself.
   static set instance(FelectronicCertificatesPlatform instance) {
     PlatformInterface.verify(instance, _token);
     _instance = instance;
@@ -75,6 +66,16 @@ abstract class FelectronicCertificatesPlatform extends PlatformInterface {
     Uint8List data, {
     CertSignAlgorithm algorithm = CertSignAlgorithm.sha256rsa,
   });
+
+  /// Signs [data] with the certificate [serialNumber] names, whichever one is
+  /// the default.
+  ///
+  /// Throws [CertNotFoundError] if the device has no such certificate.
+  Future<Uint8List> signWithCertificate(
+    String serialNumber,
+    Uint8List data, {
+    CertSignAlgorithm algorithm = CertSignAlgorithm.sha256rsa,
+  }) => throw UnimplementedError('signWithCertificate() is not implemented.');
 
   /// Imports a PKCS#12 (.p12/.pfx) file into the device keystore.
   ///

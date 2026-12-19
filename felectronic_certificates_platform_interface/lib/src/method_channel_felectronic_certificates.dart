@@ -2,9 +2,10 @@ import 'package:felectronic_certificates_platform_interface/felectronic_certific
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 
-/// An implementation of [FelectronicCertificatesPlatform] that uses
-/// Pigeon-generated type-safe bindings to communicate with the native
-/// platform.
+/// The [FelectronicCertificatesPlatform] that talks to native code through
+/// Pigeon.
+///
+/// Android and iOS share one Pigeon API, so both extend this class.
 class MethodChannelFelectronicCertificates
     extends FelectronicCertificatesPlatform {
   /// The Pigeon-generated host API used to communicate with native code.
@@ -24,20 +25,20 @@ class MethodChannelFelectronicCertificates
     final messages = await api.getAllCertificates();
     return messages
         .whereType<DeviceCertificateMessage>()
-        .map(_toCertificate)
+        .map(DeviceCertificate.fromMessage)
         .toList();
   });
 
   @override
   Future<DeviceCertificate?> getDefaultCertificate() => _guard(() async {
     final message = await api.getDefaultCertificate();
-    return message == null ? null : _toCertificate(message);
+    return message == null ? null : DeviceCertificate.fromMessage(message);
   });
 
   @override
   Future<DeviceCertificate?> selectDefaultCertificate() => _guard(() async {
     final message = await api.selectDefaultCertificate();
-    return message == null ? null : _toCertificate(message);
+    return message == null ? null : DeviceCertificate.fromMessage(message);
   });
 
   @override
@@ -58,6 +59,19 @@ class MethodChannelFelectronicCertificates
   }) => _guard(() => api.signWithDefaultCertificate(data, algorithm.wire));
 
   @override
+  Future<Uint8List> signWithCertificate(
+    String serialNumber,
+    Uint8List data, {
+    CertSignAlgorithm algorithm = CertSignAlgorithm.sha256rsa,
+  }) => _guard(
+    () => api.signWithCertificate(
+      CertificateSerial.canonical(serialNumber),
+      data,
+      algorithm.wire,
+    ),
+  );
+
+  @override
   Future<void> importCertificate(
     Uint8List pkcs12Data, {
     String? password,
@@ -74,7 +88,4 @@ class MethodChannelFelectronicCertificates
       CertificateSerial.canonical(serialNumber),
     ),
   );
-
-  DeviceCertificate _toCertificate(DeviceCertificateMessage message) =>
-      DeviceCertificate.fromMessage(message);
 }

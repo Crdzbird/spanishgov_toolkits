@@ -1,5 +1,4 @@
 import 'package:felectronic_certificates_platform_interface/felectronic_certificates_platform_interface.dart';
-import 'package:felectronic_certificates_platform_interface/src/method_channel_felectronic_certificates.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -103,6 +102,18 @@ void main() {
       expect(mockApi.lastSignAlgorithm, CertSignAlgorithmMessage.sha256rsa);
     });
 
+    test('signWithCertificate names the certificate canonically', () async {
+      mockApi.signResult = Uint8List.fromList([7]);
+
+      final result = await platform.signWithCertificate(
+        '00:AB:12',
+        Uint8List.fromList([42]),
+      );
+
+      expect(result, [7]);
+      expect(mockApi.lastSignSerial, 'ab12');
+    });
+
     test('signWithDefaultCertificate passes SHA512EC', () async {
       mockApi.signResult = Uint8List.fromList([10, 20, 30]);
 
@@ -172,6 +183,7 @@ void main() {
 }
 
 class _MockHostApi implements FelectronicCertificatesHostApi {
+  String? lastSignSerial;
   List<DeviceCertificateMessage?>? allCertificatesResult;
   DeviceCertificateMessage? defaultCertificateResult;
   DeviceCertificateMessage? selectCertificateResult;
@@ -215,6 +227,16 @@ class _MockHostApi implements FelectronicCertificatesHostApi {
   @override
   Future<void> clearDefaultCertificate() async {
     clearDefaultCalled = true;
+  }
+
+  @override
+  Future<Uint8List> signWithCertificate(
+    String serialNumber,
+    Uint8List data,
+    CertSignAlgorithmMessage algorithm,
+  ) {
+    lastSignSerial = serialNumber;
+    return signWithDefaultCertificate(data, algorithm);
   }
 
   @override

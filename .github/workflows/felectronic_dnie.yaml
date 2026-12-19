@@ -13,7 +13,10 @@ on:
       - "felectronic_dnie_platform_interface/lib/**"
       - "felectronic_dnie_android/android/**"
       - "felectronic_dnie_ios/ios/**"
+      - "felectronic_certificates/lib/**"
+      - "felectronic_certificates_platform_interface/lib/**"
       - "felectronic_certificates_android/android/**"
+      - "felectronic_certificates_ios/ios/**"
   push:
     branches:
       - master
@@ -24,7 +27,10 @@ on:
       - "felectronic_dnie_platform_interface/lib/**"
       - "felectronic_dnie_android/android/**"
       - "felectronic_dnie_ios/ios/**"
+      - "felectronic_certificates/lib/**"
+      - "felectronic_certificates_platform_interface/lib/**"
       - "felectronic_certificates_android/android/**"
+      - "felectronic_certificates_ios/ios/**"
 
 jobs:
   build:
@@ -112,6 +118,7 @@ jobs:
             flutter devices
             flutter test integration_test/app_test.dart
             flutter test integration_test/dnie_without_nfc_test.dart
+            flutter test integration_test/certificates_test.dart
           working-directory: felectronic_dnie/example
 
   kotlin:
@@ -149,7 +156,7 @@ jobs:
 
       - name: Run the Kotlin tests
         working-directory: felectronic_dnie/example/android
-        run: ./gradlew :felectronic_dnie_android:testDebugUnitTest
+        run: ./gradlew :felectronic_dnie_android:testDebugUnitTest :felectronic_certificates_android:testDebugUnitTest
 
   ios:
     runs-on: macos-latest
@@ -181,3 +188,4 @@ jobs:
           xcrun simctl boot "$DEVICE" || true
           flutter test integration_test/app_test.dart -d "$DEVICE"
           flutter test integration_test/dnie_without_nfc_test.dart -d "$DEVICE"
+          flutter test integration_test/certificates_test.dart -d "$DEVICE"

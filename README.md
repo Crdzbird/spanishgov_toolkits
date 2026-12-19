@@ -33,7 +33,7 @@ These are implementation details of the federated plugins above. You do not need
 |---------|:-------:|:---:|:---------:|
 | `felectronic_dnie` | API 28+ | iOS 15+ | |
 | `felectronic_clave` | API 24+ | iOS 15+ | |
-| `felectronic_certificates` | API 28+ | iOS 13+ | |
+| `felectronic_certificates` | API 24+ | iOS 13+ | |
 | `felectronic_x509` | | | All platforms |
 
 `felectronic_dnie` 3.0 and `felectronic_certificates_android` 1.1 require Flutter

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0
+
+- Adds `signWithCertificate`, which signs with a certificate by its serial
+  number.
+- Supports Swift Package Manager.
+- The Keychain is read off the main thread, and looking a certificate up no
+  longer evaluates the trust chain of every other one, which could use the
+  network.
+- `setDefaultCertificateBySerialNumber` fails with `CertificateNotFound` for a
+  serial number the Keychain does not have.
+- The podspec declared a BSD license; the package is MIT.
+
 ## 1.0.0
 
 - iOS implementation using Security.framework (no external dependencies).

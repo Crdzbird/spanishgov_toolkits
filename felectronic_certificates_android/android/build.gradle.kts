@@ -43,7 +43,7 @@ android {
     }
 
     defaultConfig {
-        minSdk = 28
+        minSdk = 24
     }
 
     lint {
@@ -58,13 +58,8 @@ kotlin {
 }
 
 dependencies {
-    // CertificateSigner AAR — included as a subproject module.
-    // The consuming app's settings.gradle.kts must include
-    // ":certificate-signer" pointing to the certificate-signer/ directory.
-    if (findProject(":certificate-signer") != null) {
-        implementation(project(":certificate-signer"))
-    }
-
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.20")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+
+    testImplementation("junit:junit:4.13.2")
 }

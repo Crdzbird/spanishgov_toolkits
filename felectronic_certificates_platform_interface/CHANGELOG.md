@@ -1,10 +1,13 @@
 # Changelog
 
-## 1.0.1
+## 1.1.0
 
-- Raises the `pigeon` dev dependency to `^27.3.1`, so the package resolves and
-  its bindings can be regenerated on Flutter 3.50. `pigeon` is only used to
-  generate code; the published API and bindings are unchanged.
+- Adds `signWithCertificate`, which signs with a certificate by its serial
+  number. Custom platforms that do not implement it throw `UnimplementedError`.
+- Exports `MethodChannelFelectronicCertificates`, so that platform
+  implementations can extend it, as Android and iOS now do.
+- The bindings are regenerated with Pigeon 31.1. Nothing else changes on the
+  wire.
 
 ## 1.0.0
 
