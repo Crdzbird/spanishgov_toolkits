@@ -28,7 +28,7 @@ correctness comes first.
 | 1 | DNIe correctness | PIN check, release builds, lost errors, leaked keys | Done |
 | 2 | Toolchain and CI | Dependencies, native SDK levels, native tests in CI | Done |
 | 3 | Certificates | Signing with the wrong key, a password on screen, false import results | Done |
-| 4 | X.509 | Dropped extensions, accents, quadratic integers | Planned |
+| 4 | X.509 | Dropped extensions, accents, quadratic integers | Done |
 | 5 | Cl@ve | Lost sessions, polling, repeated discovery | Planned |
 | 6 | Three-phase signing | Silent failures, memory, the second Kotlin implementation | Planned |
 | 7 | iOS size | One copy of the runtime | Done, with phase 3 |
@@ -79,10 +79,19 @@ correctness comes first.
 
 ### 4. X.509
 
-Read certificates with unique identifiers, which lose all their extensions
-today. Decode Latin-1 names and large object identifiers. Decode integers in
-linear time: a 256 KB serial number takes 8.6 seconds. Split the three files
-over 100 lines.
+| | Before | After |
+|---|---|---|
+| Parse a certificate | 33 us | 7.5 us |
+| Read a 256 KB integer | 13.5 s | under 0.1 s |
+| Certificate with unique identifiers | Loses every extension | Keeps them |
+| Latin-1 name | Garbled | Read |
+| Repeated attribute | Last value only | Every value |
+| Impossible date | Accepted | Refused |
+| Longest file | 404 lines | 100 lines |
+
+Compared field by field with the published 1.0.0 on 49 valid certificates, the
+only differences are the repeated attributes it used to lose. On 6,000 corrupted
+ones, nothing but `FormatException` is thrown.
 
 ### 5. Cl@ve
 

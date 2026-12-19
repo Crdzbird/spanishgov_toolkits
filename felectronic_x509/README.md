@@ -20,7 +20,7 @@ A pure Dart X.509 certificate parser with zero external dependencies. Parses DER
 
 ```yaml
 dependencies:
-  felectronic_x509: ^1.0.0
+  felectronic_x509: ^1.1.0
 ```
 
 ## Usage
@@ -32,7 +32,7 @@ import 'package:felectronic_x509/felectronic_x509.dart';
 
 final cert = X509Parser.fromDer(derBytes);
 print('Subject: ${cert.subject.commonName}');
-print('Issuer: ${cert.issuer.organizationName}');
+print('Issuer: ${cert.issuer.organization}');
 print('Valid until: ${cert.notValidAfter}');
 ```
 
@@ -61,6 +61,7 @@ print(cert.subject.commonName);
 print(cert.subject.organization);
 print(cert.subject.country);
 print(cert.issuer.commonName);
+print(cert.subject.values('2.5.4.11')); // every organizational unit
 
 // Validity
 print(cert.notValidBefore);
@@ -71,6 +72,9 @@ print(cert.publicKeyAlgorithm); // e.g. "RSA"
 print(cert.publicKeySize);      // e.g. 2048
 
 // Extensions
+print(cert.keyUsage);              // e.g. [nonRepudiation]
+print(cert.subjectAltNames);
+print(cert.crlDistributionPoints);
 for (final ext in cert.extensions) {
   print('${ext.oid} critical=${ext.isCritical}');
 }
@@ -99,7 +103,7 @@ The package is organized into two layers:
 | Layer | Classes | Description |
 |-------|---------|-------------|
 | ASN.1 | `Asn1Reader`, `Asn1Object`, `Asn1Tag` | Low-level DER decoder |
-| X.509 | `X509Parser`, `X509Certificate`, `X509Name`, `X509Extension`, `X509PublicKey` | High-level certificate model |
+| X.509 | `X509Parser`, `X509Certificate`, `X509Name`, `X509Extension` | High-level certificate model |
 
 [license_badge]: https://img.shields.io/badge/license-MIT-blue.svg
 [license_link]: https://opensource.org/licenses/MIT
