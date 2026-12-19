@@ -170,7 +170,7 @@ Pure Dart X.509 certificate parser. No Flutter dependency, zero external package
 
 ```yaml
 dependencies:
-  felectronic_x509: ^1.0.0
+  felectronic_x509: ^1.1.0
 ```
 
 ```dart

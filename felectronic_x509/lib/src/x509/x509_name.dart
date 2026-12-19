@@ -1,23 +1,4 @@
-/// A mapping of well-known OIDs to their short names for distinguished name
-/// attributes.
-const _oidNames = <String, String>{
-  '2.5.4.3': 'CN',
-  '2.5.4.4': 'SN',
-  '2.5.4.5': 'SERIALNUMBER',
-  '2.5.4.6': 'C',
-  '2.5.4.7': 'L',
-  '2.5.4.8': 'ST',
-  '2.5.4.9': 'STREET',
-  '2.5.4.10': 'O',
-  '2.5.4.11': 'OU',
-  '2.5.4.12': 'T',
-  '2.5.4.42': 'GN',
-  '2.5.4.43': 'I',
-  '2.5.4.46': 'dnQualifier',
-  '1.2.840.113549.1.9.1': 'EMAIL',
-  '0.9.2342.19200300.100.1.1': 'UID',
-  '0.9.2342.19200300.100.1.25': 'DC',
-};
+import 'package:felectronic_x509/src/x509/x509_oid_names.dart';
 
 /// An X.509 Distinguished Name comprised of attribute OID-value pairs.
 ///
@@ -25,10 +6,30 @@ const _oidNames = <String, String>{
 /// as the raw [attributes] map keyed by OID.
 class X509Name {
   /// Creates an [X509Name] from a map of OID strings to their values.
-  const X509Name(this.attributes);
+  const X509Name(this.attributes) : _entries = null;
+
+  /// Creates an [X509Name] from its attributes in order, where an OID can
+  /// appear more than once.
+  X509Name.fromEntries(List<MapEntry<String, String>> entries)
+      : attributes = Map.unmodifiable(Map.fromEntries(entries)),
+        _entries = List.unmodifiable(entries);
 
   /// Raw RDN attributes as OID -> value pairs.
+  ///
+  /// Holds the last value of an attribute that is repeated; see [values].
   final Map<String, String> attributes;
+
+  final List<MapEntry<String, String>>? _entries;
+
+  /// Every attribute, in the order of the certificate.
+  Iterable<MapEntry<String, String>> get entries =>
+      _entries ?? attributes.entries;
+
+  /// Every value of the attribute [oid], such as all the organizational units.
+  List<String> values(String oid) => [
+        for (final entry in entries)
+          if (entry.key == oid) entry.value,
+      ];
 
   /// Common Name (CN) -- OID 2.5.4.3.
   String get commonName => attributes['2.5.4.3'] ?? '';
@@ -55,32 +56,23 @@ class X509Name {
   String get email => attributes['1.2.840.113549.1.9.1'] ?? '';
 
   /// Full distinguished name string (e.g. `"CN=..., O=..., C=..."`).
-  String get distinguishedName => attributes.entries
-      .map((e) => '${_oidToName(e.key)}=${e.value}')
+  String get distinguishedName => entries
+      .map((e) => '${nameAttributeNames[e.key] ?? e.key}=${e.value}')
       .join(', ');
 
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is X509Name &&
-          runtimeType == other.runtimeType &&
-          _mapsEqual(attributes, other.attributes);
+  Iterable<(String, String)> get _pairs => entries.map((e) => (e.key, e.value));
 
   @override
-  int get hashCode => Object.hashAll(
-        attributes.entries.map((e) => Object.hash(e.key, e.value)),
-      );
+  bool operator ==(Object other) {
+    if (other is! X509Name) return false;
+    final pairs = _pairs.toSet();
+    return entries.length == other.entries.length &&
+        other._pairs.every(pairs.contains);
+  }
+
+  @override
+  int get hashCode => Object.hashAllUnordered(_pairs);
 
   @override
   String toString() => distinguishedName;
-
-  static String _oidToName(String oid) => _oidNames[oid] ?? oid;
-
-  static bool _mapsEqual(Map<String, String> a, Map<String, String> b) {
-    if (a.length != b.length) return false;
-    for (final entry in a.entries) {
-      if (b[entry.key] != entry.value) return false;
-    }
-    return true;
-  }
 }

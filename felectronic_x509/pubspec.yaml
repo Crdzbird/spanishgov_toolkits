@@ -2,7 +2,7 @@ name: felectronic_x509
 description: >-
   Pure Dart X.509 certificate parser. Extracts subject, issuer, validity,
   key usage, extensions, and more from DER-encoded bytes.
-version: 1.0.0
+version: 1.1.0
 repository: https://github.com/Crdzbird/spanishgov_toolkits
 issue_tracker: https://github.com/Crdzbird/spanishgov_toolkits/issues
 topics:
