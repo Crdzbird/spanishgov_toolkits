@@ -29,7 +29,7 @@
 
 ### Changed
 
-- The Pigeon bindings are regenerated with Pigeon 27.3. Channel names and the
+- The Pigeon bindings are regenerated with Pigeon 31.1. Channel names and the
   message encoding are unchanged, so nothing changes on the wire; the Kotlin
   `FlutterError` now extends `RuntimeException`.
 

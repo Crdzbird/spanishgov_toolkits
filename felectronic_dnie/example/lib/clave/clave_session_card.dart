@@ -29,9 +29,8 @@ final class ClaveSessionCard extends StatelessWidget {
     children: [
       ValueListenableBuilder(
         valueListenable: signedIn,
-        builder: (context, isSignedIn, _) => Text(
-          isSignedIn ? 'A token is stored.' : 'Not signed in.',
-        ),
+        builder: (context, isSignedIn, _) =>
+            Text(isSignedIn ? 'A token is stored.' : 'Not signed in.'),
       ),
       const SizedBox(height: 8),
       ActionButton(

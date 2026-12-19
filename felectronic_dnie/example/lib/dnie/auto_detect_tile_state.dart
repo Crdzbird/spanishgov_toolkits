@@ -8,7 +8,7 @@ final class _AutoDetectTileState extends State<AutoDetectTile> {
 
   Future<void> _toggle(bool on) async {
     setState(() => _on = on);
-    if (!on) return stopSign();
+    if (!on) return await stopSign();
     if (_listening) return;
     _listening = true;
     _controller.value = const DemoStatus(

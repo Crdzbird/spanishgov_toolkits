@@ -43,10 +43,7 @@ class DnieCardProbeMessage {
 
 /// NFC hardware status of the device.
 class DnieNfcStatusMessage {
-  DnieNfcStatusMessage({
-    required this.isAvailable,
-    required this.isEnabled,
-  });
+  DnieNfcStatusMessage({required this.isAvailable, required this.isEnabled});
 
   /// Whether the device has NFC hardware.
   final bool isAvailable;
@@ -111,12 +108,7 @@ abstract class FelectronicDnieHostApi {
   ///
   /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
   @async
-  void verifyPin(
-    String can,
-    String pin,
-    int timeout,
-    String certificateType,
-  );
+  void verifyPin(String can, String pin, int timeout, String certificateType);
 
   /// Checks if NFC hardware is available and enabled.
   @async

@@ -16,7 +16,7 @@ final class _DnieTabState extends State<DnieTab>
   ) async {
     final problem = _can.text.validateCan() ?? _pin.text.validatePin();
     if (problem != null) return DemoStatus.error(problem.message);
-    return action(
+    return await action(
       DnieSession(
         can: _can.text,
         pin: _pin.text,

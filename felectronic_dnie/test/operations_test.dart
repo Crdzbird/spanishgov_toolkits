@@ -21,11 +21,6 @@ void main() {
 
     await verifyPin(can: ' 123456 ', pin: ' password1\n');
 
-    verify(
-      () => platform.verifyPin(
-        can: '123456',
-        pin: 'password1',
-      ),
-    ).called(1);
+    verify(() => platform.verifyPin(can: '123456', pin: 'password1')).called(1);
   });
 }

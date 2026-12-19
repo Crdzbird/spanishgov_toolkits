@@ -28,7 +28,7 @@ jobs:
     # root, so the per-package checks this workflow used to run failed with
     # "Could not find a pubspec.lock". Checking the root covers every
     # workspace member in one pass.
-    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/license_check.yml@v1
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/license_check.yml@v2
     with:
       flutter_version: 3.50.0
       working_directory: .

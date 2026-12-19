@@ -81,10 +81,7 @@ void main() {
         Uint8List.fromList([42]),
       );
       expect(result, Uint8List.fromList([10, 20, 30]));
-      expect(
-        mockApi.lastSignAlgorithm,
-        CertSignAlgorithmMessage.sha256rsa,
-      );
+      expect(mockApi.lastSignAlgorithm, CertSignAlgorithmMessage.sha256rsa);
     });
 
     test('signWithDefaultCertificate passes SHA256EC', () async {
@@ -94,10 +91,7 @@ void main() {
         Uint8List.fromList([42]),
         algorithm: CertSignAlgorithm.sha256ec,
       );
-      expect(
-        mockApi.lastSignAlgorithm,
-        CertSignAlgorithmMessage.sha256ec,
-      );
+      expect(mockApi.lastSignAlgorithm, CertSignAlgorithmMessage.sha256ec);
     });
 
     test('importCertificate passes data', () async {
@@ -183,9 +177,7 @@ class _MockHostApi implements FelectronicCertificatesHostApi {
       selectCertificateResult;
 
   @override
-  Future<void> setDefaultCertificateBySerialNumber(
-    String serialNumber,
-  ) async {
+  Future<void> setDefaultCertificateBySerialNumber(String serialNumber) async {
     lastSetSerial = serialNumber;
   }
 

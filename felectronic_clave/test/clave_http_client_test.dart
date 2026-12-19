@@ -57,8 +57,11 @@ void main() {
           contrast: 'bad',
         ),
         throwsA(
-          isA<ClaveApiException>()
-              .having((e) => e.body, 'body', 'Contraste no valido'),
+          isA<ClaveApiException>().having(
+            (e) => e.body,
+            'body',
+            'Contraste no valido',
+          ),
         ),
       );
     });
@@ -73,8 +76,11 @@ void main() {
         await expectLater(
           client.getUserInfo(url: 'https://x/ui', accessToken: 'at'),
           throwsA(
-            isA<ClaveApiException>()
-                .having((e) => e.statusCode, 'status', status),
+            isA<ClaveApiException>().having(
+              (e) => e.statusCode,
+              'status',
+              status,
+            ),
           ),
         );
       }

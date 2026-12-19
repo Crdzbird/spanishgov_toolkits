@@ -18,7 +18,7 @@ sealed class ClaveError implements Exception {
 final class ClaveAuthCancelledError extends ClaveError {
   /// {@macro clave_auth_cancelled_error}
   const ClaveAuthCancelledError()
-      : super('Authentication was cancelled by the user.');
+    : super('Authentication was cancelled by the user.');
 }
 
 /// {@template clave_invalid_contrast_error}
@@ -27,7 +27,7 @@ final class ClaveAuthCancelledError extends ClaveError {
 final class ClaveInvalidContrastError extends ClaveError {
   /// {@macro clave_invalid_contrast_error}
   const ClaveInvalidContrastError()
-      : super('The contrast data provided does not match the document.');
+    : super('The contrast data provided does not match the document.');
 }
 
 /// {@template clave_request_already_sent_error}
@@ -36,8 +36,10 @@ final class ClaveInvalidContrastError extends ClaveError {
 final class ClaveRequestAlreadySentError extends ClaveError {
   /// {@macro clave_request_already_sent_error}
   const ClaveRequestAlreadySentError()
-      : super('A notification request has already been sent. '
-            'Please wait or reject the previous one.');
+    : super(
+        'A notification request has already been sent. '
+        'Please wait or reject the previous one.',
+      );
 }
 
 /// {@template clave_session_expired_error}
@@ -46,7 +48,7 @@ final class ClaveRequestAlreadySentError extends ClaveError {
 final class ClaveSessionExpiredError extends ClaveError {
   /// {@macro clave_session_expired_error}
   const ClaveSessionExpiredError()
-      : super('The session has expired. Please start a new request.');
+    : super('The session has expired. Please start a new request.');
 }
 
 /// {@template clave_refused_error}
@@ -58,7 +60,7 @@ final class ClaveRefusedError extends ClaveError {
   /// [message] carries the identity provider's own reason when it gave one;
   /// it falls back to a generic description otherwise.
   const ClaveRefusedError([String? message])
-      : super(message ?? 'Authentication was refused.');
+    : super(message ?? 'Authentication was refused.');
 }
 
 /// {@template clave_discovery_failed_error}
@@ -67,11 +69,11 @@ final class ClaveRefusedError extends ClaveError {
 final class ClaveDiscoveryFailedError extends ClaveError {
   /// {@macro clave_discovery_failed_error}
   const ClaveDiscoveryFailedError([String? message])
-      : super(
-          message ??
-              'Could not reach the identity provider. '
-                  'Check your network connection.',
-        );
+    : super(
+        message ??
+            'Could not reach the identity provider. '
+                'Check your network connection.',
+      );
 }
 
 /// {@template clave_idle_error}
@@ -82,7 +84,7 @@ final class ClaveDiscoveryFailedError extends ClaveError {
 final class ClaveIdleError extends ClaveError {
   /// {@macro clave_idle_error}
   const ClaveIdleError()
-      : super('Waiting for user confirmation on the Cl@ve app.');
+    : super('Waiting for user confirmation on the Cl@ve app.');
 }
 
 /// {@template clave_unknown_error}

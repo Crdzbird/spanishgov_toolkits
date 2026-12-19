@@ -10,10 +10,8 @@ part 'auto_detect_tile_state.dart';
 /// A switch that keeps NFC listening and reports every card it sees, the
 /// quickest way to check that the phone reads the card at all.
 final class AutoDetectTile extends StatefulWidget {
-  const factory AutoDetectTile({
-    required DemoController controller,
-    Key? key,
-  }) = AutoDetectTile._;
+  const factory AutoDetectTile({required DemoController controller, Key? key}) =
+      AutoDetectTile._;
 
   const AutoDetectTile._({required this.controller, super.key});
 

@@ -41,13 +41,12 @@ class MethodChannelFelectronicCertificates
   });
 
   @override
-  Future<void> setDefaultCertificateBySerialNumber(
-    String serialNumber,
-  ) => _guard(
-    () => api.setDefaultCertificateBySerialNumber(
-      CertificateSerial.canonical(serialNumber),
-    ),
-  );
+  Future<void> setDefaultCertificateBySerialNumber(String serialNumber) =>
+      _guard(
+        () => api.setDefaultCertificateBySerialNumber(
+          CertificateSerial.canonical(serialNumber),
+        ),
+      );
 
   @override
   Future<void> clearDefaultCertificate() => _guard(api.clearDefaultCertificate);

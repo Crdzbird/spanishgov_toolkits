@@ -59,7 +59,7 @@ class _MemoryStorage extends ClaveTokenStorage {
 }
 
 /// An AppAuth stand-in that answers with whatever the test sets up.
-class _FakeAppAuth implements FlutterAppAuth {
+class _FakeAppAuth extends Fake implements FlutterAppAuth {
   Exception? authorizeThrows;
   Exception? tokenThrows;
   AuthorizationTokenResponse? authorizeReturns;
@@ -80,14 +80,6 @@ class _FakeAppAuth implements FlutterAppAuth {
     if (tokenThrows != null) throw tokenThrows!;
     return tokenReturns!;
   }
-
-  @override
-  Future<AuthorizationResponse> authorize(AuthorizationRequest request) =>
-      throw UnimplementedError();
-
-  @override
-  Future<EndSessionResponse> endSession(EndSessionRequest request) =>
-      throw UnimplementedError();
 }
 
 /// A token response carrying only the fields these tests care about.
@@ -110,24 +102,23 @@ FlutterAppAuthPlatformErrorDetails _details({
   String? error,
   String? description,
   String? domain,
-}) =>
-    FlutterAppAuthPlatformErrorDetails(
-      error: error,
-      errorDescription: description,
-      domain: domain,
-    );
+}) => FlutterAppAuthPlatformErrorDetails(
+  error: error,
+  errorDescription: description,
+  domain: domain,
+);
 
 /// The same config with the Cl@ve Movil endpoints filled in.
 extension on ClaveConfig {
   ClaveConfig copyWithMovil() => ClaveConfig(
-        discoveryUrl: discoveryUrl,
-        clientId: clientId,
-        redirectUri: redirectUri,
-        userInfoUrl: userInfoUrl,
-        logoutUrl: logoutUrl,
-        claveMobileCreateUrl: 'https://idp.example/claveMovil',
-        claveMobileValidateUrl: 'https://idp.example/token',
-      );
+    discoveryUrl: discoveryUrl,
+    clientId: clientId,
+    redirectUri: redirectUri,
+    userInfoUrl: userInfoUrl,
+    logoutUrl: logoutUrl,
+    claveMobileCreateUrl: 'https://idp.example/claveMovil',
+    claveMobileValidateUrl: 'https://idp.example/token',
+  );
 }
 
 const _config = ClaveConfig(
@@ -170,34 +161,31 @@ void main() {
       );
     });
 
-    test(
-      'a genuine failure is NOT reported as cancelled, even though it '
-      'carries the same platform code',
-      () async {
-        // The regression this guards: every failure of this call arrives with
-        // code 'authorize_and_exchange_code_failed', because that is the
-        // method name rather than a cause. Matching on it made a wrong client
-        // secret indistinguishable from the user pressing Back.
-        appAuth.authorizeThrows = FlutterAppAuthPlatformException(
-          code: 'authorize_and_exchange_code_failed',
-          message: 'unauthorized',
-          platformErrorDetails: _details(
-            error: FlutterAppAuthOAuthError.invalidClient,
-            description: 'client authentication failed',
+    test('a genuine failure is NOT reported as cancelled, even though it '
+        'carries the same platform code', () async {
+      // The regression this guards: every failure of this call arrives with
+      // code 'authorize_and_exchange_code_failed', because that is the
+      // method name rather than a cause. Matching on it made a wrong client
+      // secret indistinguishable from the user pressing Back.
+      appAuth.authorizeThrows = FlutterAppAuthPlatformException(
+        code: 'authorize_and_exchange_code_failed',
+        message: 'unauthorized',
+        platformErrorDetails: _details(
+          error: FlutterAppAuthOAuthError.invalidClient,
+          description: 'client authentication failed',
+        ),
+      );
+      await expectLater(
+        repo.login(method: ClaveAuthMethod.clavePin),
+        throwsA(
+          isA<ClaveRefusedError>().having(
+            (e) => e.message,
+            'message',
+            'client authentication failed',
           ),
-        );
-        await expectLater(
-          repo.login(method: ClaveAuthMethod.clavePin),
-          throwsA(
-            isA<ClaveRefusedError>().having(
-              (e) => e.message,
-              'message',
-              'client authentication failed',
-            ),
-          ),
-        );
-      },
-    );
+        ),
+      );
+    });
 
     test('an unreachable IDP is reported as a discovery failure', () async {
       appAuth.authorizeThrows = FlutterAppAuthPlatformException(
@@ -272,8 +260,9 @@ void main() {
       appAuth.tokenThrows = FlutterAppAuthPlatformException(
         code: 'token_failed',
         message: 'refused',
-        platformErrorDetails:
-            _details(error: FlutterAppAuthOAuthError.invalidGrant),
+        platformErrorDetails: _details(
+          error: FlutterAppAuthOAuthError.invalidGrant,
+        ),
       );
       expect(await repo.refreshToken(), isNull);
       expect(storage.values['refresh'], isNull);
@@ -304,39 +293,36 @@ void main() {
       expect(storage.values['refresh'], 'old-rt');
     });
 
-    test(
-      'a successful elevation leaves no backup for a later failure to '
-      'resurrect',
-      () async {
-        storage.values['access'] = 'old-at';
-        storage.values['refresh'] = 'old-rt';
-        appAuth.authorizeReturns = _tokens(access: 'new-at', refresh: 'new-rt');
-        await repo.elevateLoaLevel(
+    test('a successful elevation leaves no backup for a later failure to '
+        'resurrect', () async {
+      storage.values['access'] = 'old-at';
+      storage.values['refresh'] = 'old-rt';
+      appAuth.authorizeReturns = _tokens(access: 'new-at', refresh: 'new-rt');
+      await repo.elevateLoaLevel(
+        method: ClaveAuthMethod.clavePermanente,
+        loa: ClaveLoaLevel.high,
+      );
+      expect(storage.values['b_access'], isNull);
+      expect(storage.values['b_refresh'], isNull);
+
+      // Now log out and fail a second elevation. Without the cleanup above,
+      // this restored 'old-at' — tokens from a session that ended.
+      await repo.logout();
+      appAuth
+        ..authorizeReturns = null
+        ..authorizeThrows = FlutterAppAuthUserCancelledException(
+          code: 'authorize_and_exchange_code_failed',
+          platformErrorDetails: _details(),
+        );
+      await expectLater(
+        repo.elevateLoaLevel(
           method: ClaveAuthMethod.clavePermanente,
           loa: ClaveLoaLevel.high,
-        );
-        expect(storage.values['b_access'], isNull);
-        expect(storage.values['b_refresh'], isNull);
-
-        // Now log out and fail a second elevation. Without the cleanup above,
-        // this restored 'old-at' — tokens from a session that ended.
-        await repo.logout();
-        appAuth
-          ..authorizeReturns = null
-          ..authorizeThrows = FlutterAppAuthUserCancelledException(
-            code: 'authorize_and_exchange_code_failed',
-            platformErrorDetails: _details(),
-          );
-        await expectLater(
-          repo.elevateLoaLevel(
-            method: ClaveAuthMethod.clavePermanente,
-            loa: ClaveLoaLevel.high,
-          ),
-          throwsA(isA<ClaveAuthCancelledError>()),
-        );
-        expect(storage.values['access'], isNull);
-      },
-    );
+        ),
+        throwsA(isA<ClaveAuthCancelledError>()),
+      );
+      expect(storage.values['access'], isNull);
+    });
   });
 
   group('the browser session', () {
@@ -397,10 +383,7 @@ void main() {
       // gateway rejects the pairing rather than downgrading it, so there is
       // nothing to learn by sending it.
       await expectLater(
-        repo.login(
-          method: ClaveAuthMethod.clavePin,
-          loa: ClaveLoaLevel.high,
-        ),
+        repo.login(method: ClaveAuthMethod.clavePin, loa: ClaveLoaLevel.high),
         throwsA(isA<ClaveUnknownError>()),
       );
       // Refused before the browser ever opened.
@@ -423,13 +406,13 @@ void main() {
 
   group('Cl@ve Movil failures are classified by what the service said', () {
     ClaveRepository repoAnswering(int status, String body) => ClaveRepository(
-          _config.copyWithMovil(),
-          appAuth: appAuth,
-          storage: storage,
-          httpClient: ClaveHttpClient(
-            MockClient((_) async => http.Response(body, status)),
-          ),
-        );
+      _config.copyWithMovil(),
+      appAuth: appAuth,
+      storage: storage,
+      httpClient: ClaveHttpClient(
+        MockClient((_) async => http.Response(body, status)),
+      ),
+    );
 
     test('a bad contrast is named as such', () async {
       final r = repoAnswering(
@@ -502,26 +485,28 @@ void main() {
     });
   });
 
-  test('logout clears the device even when the server cannot be told',
-      () async {
-    // A logout that leaves the session on the device because the network was
-    // down is not a logout.
-    final offline = ClaveRepository(
-      _config,
-      appAuth: appAuth,
-      storage: storage,
-      httpClient: ClaveHttpClient(
-        MockClient((_) async => throw http.ClientException('offline')),
-      ),
-    );
-    storage.values['access'] = 'at';
-    storage.values['refresh'] = 'rt';
+  test(
+    'logout clears the device even when the server cannot be told',
+    () async {
+      // A logout that leaves the session on the device because the network was
+      // down is not a logout.
+      final offline = ClaveRepository(
+        _config,
+        appAuth: appAuth,
+        storage: storage,
+        httpClient: ClaveHttpClient(
+          MockClient((_) async => throw http.ClientException('offline')),
+        ),
+      );
+      storage.values['access'] = 'at';
+      storage.values['refresh'] = 'rt';
 
-    await offline.logout();
+      await offline.logout();
 
-    expect(storage.values['access'], isNull);
-    expect(storage.values['refresh'], isNull);
-  });
+      expect(storage.values['access'], isNull);
+      expect(storage.values['refresh'], isNull);
+    },
+  );
 
   test('the electronic certificate always elevates to medium LOA', () async {
     // Guards the one method whose LOA the caller cannot lower.

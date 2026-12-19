@@ -7,11 +7,11 @@ import 'helpers/fake_certificates_platform.dart';
 
 void main() {
   late FakeCertificatesPlatform platform;
+  late Future<CertificateSession?> result;
 
   setUp(() => platform = FakeCertificatesPlatform.installed());
 
-  Future<Future<CertificateSession?>> open(WidgetTester tester) async {
-    late Future<CertificateSession?> result;
+  Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -24,12 +24,11 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    return result;
   }
 
   testWidgets('the chosen certificate becomes the default', (tester) async {
     platform.certificates.addAll([certificate('01'), certificate('02')]);
-    final result = await open(tester);
+    await open(tester);
 
     expect(find.text('Choose a certificate'), findsOneWidget);
     await tester.tap(find.text('Holder 02'));
@@ -49,7 +48,7 @@ void main() {
 
   testWidgets('dismissing the sheet chooses nothing', (tester) async {
     platform.certificates.add(certificate('01'));
-    final result = await open(tester);
+    await open(tester);
 
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();

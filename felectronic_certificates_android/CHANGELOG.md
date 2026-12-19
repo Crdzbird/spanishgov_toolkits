@@ -8,6 +8,8 @@
   refuses plugins that apply it. Apps with built-in Kotlin on or off both
   build.
 - `kotlin-stdlib` matches the Kotlin compiler, 2.4.20.
+- Compiles against Android 16 (API 36) with coroutines 1.11.0, and no longer
+  brings in Core KTX or AppCompat, which nothing used.
 
 ## 1.0.0
 

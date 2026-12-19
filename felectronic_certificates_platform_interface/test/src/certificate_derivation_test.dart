@@ -172,10 +172,7 @@ void main() {
 
     test('empty DER does not throw', () async {
       final cert = await derive(
-        DeviceCertificateMessage(
-          serialNumber: 'abc123',
-          encoded: Uint8List(0),
-        ),
+        DeviceCertificateMessage(serialNumber: 'abc123', encoded: Uint8List(0)),
       );
 
       expect(cert.holderName, isEmpty);
@@ -216,17 +213,14 @@ void main() {
 
   group('CertSignAlgorithm.wire', () {
     test('maps every algorithm to its wire enum', () {
-      expect(
-        CertSignAlgorithm.values.map((a) => a.wire).toList(),
-        [
-          CertSignAlgorithmMessage.sha256rsa,
-          CertSignAlgorithmMessage.sha384rsa,
-          CertSignAlgorithmMessage.sha512rsa,
-          CertSignAlgorithmMessage.sha256ec,
-          CertSignAlgorithmMessage.sha384ec,
-          CertSignAlgorithmMessage.sha512ec,
-        ],
-      );
+      expect(CertSignAlgorithm.values.map((a) => a.wire).toList(), [
+        CertSignAlgorithmMessage.sha256rsa,
+        CertSignAlgorithmMessage.sha384rsa,
+        CertSignAlgorithmMessage.sha512rsa,
+        CertSignAlgorithmMessage.sha256ec,
+        CertSignAlgorithmMessage.sha384ec,
+        CertSignAlgorithmMessage.sha512ec,
+      ]);
     });
 
     test('signing sends the typed enum, not a string', () async {
@@ -241,22 +235,18 @@ void main() {
 
   group('CertKeyUsage.fromX509Flags', () {
     test('maps the modelled flags', () {
-      expect(
-        CertKeyUsage.fromX509Flags(['digitalSignature']),
-        [CertKeyUsage.authentication],
-      );
-      expect(
-        CertKeyUsage.fromX509Flags(['nonRepudiation']),
-        [CertKeyUsage.signing],
-      );
-      expect(
-        CertKeyUsage.fromX509Flags(['keyEncipherment']),
-        [CertKeyUsage.encryption],
-      );
-      expect(
-        CertKeyUsage.fromX509Flags(['dataEncipherment']),
-        [CertKeyUsage.encryption],
-      );
+      expect(CertKeyUsage.fromX509Flags(['digitalSignature']), [
+        CertKeyUsage.authentication,
+      ]);
+      expect(CertKeyUsage.fromX509Flags(['nonRepudiation']), [
+        CertKeyUsage.signing,
+      ]);
+      expect(CertKeyUsage.fromX509Flags(['keyEncipherment']), [
+        CertKeyUsage.encryption,
+      ]);
+      expect(CertKeyUsage.fromX509Flags(['dataEncipherment']), [
+        CertKeyUsage.encryption,
+      ]);
     });
 
     test('ignores flags outside the model', () {

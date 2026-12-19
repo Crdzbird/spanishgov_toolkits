@@ -39,11 +39,8 @@ final class SignedData {
           listEquals(other.signedData, signedData);
 
   @override
-  int get hashCode => Object.hash(
-    signedDataBase64,
-    certificate,
-    Object.hashAll(signedData),
-  );
+  int get hashCode =>
+      Object.hash(signedDataBase64, certificate, Object.hashAll(signedData));
 
   @override
   String toString() {

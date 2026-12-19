@@ -26,7 +26,7 @@ correctness comes first.
 | | Phase | What it fixes | Status |
 |---|---|---|---|
 | 1 | DNIe correctness | PIN check, release builds, lost errors, leaked keys | Done |
-| 2 | Toolchain and CI | Dependencies, native SDK levels, native tests in CI | Planned |
+| 2 | Toolchain and CI | Dependencies, native SDK levels, native tests in CI | Done |
 | 3 | Certificates | Signing with the wrong key, false import results, duplicated classes | Planned |
 | 4 | X.509 | Dropped extensions, accents, quadratic integers | Planned |
 | 5 | Cl@ve | Lost sessions, polling, repeated discovery | Planned |
@@ -51,11 +51,18 @@ correctness comes first.
 
 ### 2. Toolchain and CI
 
-Run the Kotlin and Swift tests in CI, which runs neither today. Take the four
-open Dependabot updates. Compile against the current Android SDK, update
-BouncyCastle and coroutines, and drop the dependencies nothing uses. Move to
-the current majors of `flutter_appauth`, `flutter_secure_storage`, `xml` and
-Pigeon.
+| | Before | After |
+|---|---|---|
+| Tests of native code in CI | Swift protocol package only | Kotlin, Swift, and end to end on both platforms |
+| Release build in CI | None | Fails if R8 removes the DNIe key store |
+| Android SDK level | 35 | 36 |
+| BouncyCastle | 1.78.1 | 1.87 |
+| Coroutines | 1.9.0 | 1.11.0 |
+| Android dependencies nothing used | 8 | 0 |
+| `flutter_appauth` | 12 | 13 |
+| `flutter_secure_storage` | 10 | 11 |
+| `xml` | 6 | 6 or 7 |
+| Pigeon, DNIe bindings | 27 | 31 |
 
 ### 3. Certificates
 

@@ -26,9 +26,7 @@ class FelectronicCertificatesMock extends FelectronicCertificatesPlatform {
       mockCertificate;
 
   @override
-  Future<void> setDefaultCertificateBySerialNumber(
-    String serialNumber,
-  ) async {}
+  Future<void> setDefaultCertificateBySerialNumber(String serialNumber) async {}
 
   @override
   Future<void> clearDefaultCertificate() async {}

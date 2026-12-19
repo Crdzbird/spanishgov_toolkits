@@ -367,10 +367,8 @@ void main() {
     test('a format without a transport is rejected', () async {
       final active = await session();
       expect(
-        () => active.sign(
-          Uint8List.fromList([1]),
-          format: SignatureFormat.pades,
-        ),
+        () =>
+            active.sign(Uint8List.fromList([1]), format: SignatureFormat.pades),
         throwsA(isA<ArgumentError>()),
       );
     });
