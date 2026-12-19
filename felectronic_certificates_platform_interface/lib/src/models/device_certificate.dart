@@ -24,29 +24,10 @@ class DeviceCertificate {
 
   /// Builds a certificate from a platform message.
   ///
-  /// The message carries only what the keystore alone knows — the serial and
-  /// the alias. Subject CN, issuer CN, validity and key usage are decoded
-  /// here from [DeviceCertificateMessage.encoded] with `felectronic_x509`.
-  ///
-  /// This is the single implementation of that conversion. Both federated
-  /// implementations and the default method-channel platform call it, so
-  /// Android and iOS cannot report different values for the same
-  /// certificate.
-  ///
-  /// A certificate whose DER will not decode yields empty names, no usages
-  /// and a `null` [expirationDate] rather than plausible-looking
-  /// substitutes, and never throws — one unreadable certificate must not
-  /// fail a whole listing.
+  /// A certificate that cannot be decoded has empty names, no usages and a
+  /// `null` [expirationDate], so that it does not fail a whole listing.
   factory DeviceCertificate.fromMessage(DeviceCertificateMessage message) {
-    X509Certificate? parsed;
-    if (message.encoded.isNotEmpty) {
-      try {
-        parsed = X509Parser.fromDer(message.encoded);
-      } on FormatException {
-        parsed = null;
-      }
-    }
-
+    final parsed = _parse(message.encoded);
     return DeviceCertificate(
       serialNumber: message.serialNumber,
       alias: message.alias,
@@ -59,6 +40,14 @@ class DeviceCertificate {
       encoded: message.encoded,
       chain: message.chain ?? const [],
     );
+  }
+
+  static X509Certificate? _parse(Uint8List der) {
+    try {
+      return X509Parser.fromDer(der);
+    } on FormatException {
+      return null;
+    }
   }
 
   /// Certificate serial number (hex string).
@@ -75,9 +64,7 @@ class DeviceCertificate {
 
   /// Certificate expiration date (`notAfter`), as a UTC instant.
   ///
-  /// `null` when the certificate could not be decoded, which is genuinely
-  /// different from "expired". Earlier versions substituted the epoch here,
-  /// so an undecodable certificate silently reported itself as long expired.
+  /// `null` if the certificate could not be decoded.
   final DateTime? expirationDate;
 
   /// Key usage flags for this certificate.
@@ -88,25 +75,19 @@ class DeviceCertificate {
 
   /// The certificate chain, leaf first, DER-encoded.
   ///
-  /// Empty when the platform could not build one — not a claim that the
-  /// certificate is self-signed. [signingChain] is the accessor to use; it
-  /// falls back to [encoded] so callers never have to handle the empty case.
+  /// Empty when the platform could not build one; see [signingChain].
   final List<Uint8List> chain;
 
   /// The chain to present when signing, always at least the leaf.
   ///
-  /// The @firma service needs the intermediates to validate a certificate
-  /// whose issuer it does not already hold. Falling back to the leaf keeps a
-  /// platform that cannot build a chain working wherever the issuer is
-  /// already trusted, rather than failing outright.
+  /// The @firma service needs the intermediates it does not already hold.
   List<Uint8List> get signingChain => chain.isEmpty ? [encoded] : chain;
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
       other is DeviceCertificate &&
-          runtimeType == other.runtimeType &&
-          serialNumber == other.serialNumber;
+      runtimeType == other.runtimeType &&
+      serialNumber == other.serialNumber;
 
   @override
   int get hashCode => serialNumber.hashCode;

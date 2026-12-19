@@ -51,4 +51,15 @@ void main() {
     expect(session.certificate.serialNumber, '02');
     expect(platform.defaultSerial, '02');
   });
+
+  test('signs with its own certificate after the default changes', () async {
+    platform.certificates.addAll([certificate('01'), certificate('02')]);
+    await platform.setDefaultCertificateBySerialNumber('01');
+    final session = (await CertificateSession.fromDefault())!;
+
+    await platform.setDefaultCertificateBySerialNumber('02');
+    await session.sign(Uint8List(1));
+
+    expect(platform.signedWith, ['01']);
+  });
 }

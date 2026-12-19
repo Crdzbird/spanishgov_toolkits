@@ -6,20 +6,11 @@ import 'package:felectronic_certificates_platform_interface/felectronic_certific
 import 'package:felectronic_triphase/felectronic_triphase.dart';
 
 /// {@template certificate_session}
-/// A convenience wrapper around a selected device certificate.
-///
-/// Provides shorthand methods for signing and management without
-/// repeating certificate lookup logic.
+/// A chosen device certificate, to sign with and manage.
 ///
 /// ```dart
-/// // From picker
 /// final session = await CertificateSession.select();
-/// if (session != null) {
-///   final sig = await session.sign(myData);
-/// }
-///
-/// // From existing default
-/// final session = await CertificateSession.fromDefault();
+/// final signature = await session?.sign(data);
 /// ```
 /// {@endtemplate}
 class CertificateSession {
@@ -31,46 +22,37 @@ class CertificateSession {
   static FelectronicCertificatesPlatform get _platform =>
       FelectronicCertificatesPlatform.instance;
 
-  /// Opens the native certificate picker and creates a session
-  /// from the selected certificate.
-  ///
-  /// Returns `null` if the user cancels the picker.
+  /// A session with the certificate the user picks, or `null` if they cancel.
   static Future<CertificateSession?> select() async {
     final cert = await _platform.selectDefaultCertificate();
     return cert == null ? null : CertificateSession._(cert);
   }
 
-  /// Creates a session from the currently selected default certificate.
-  ///
-  /// Returns `null` if no default certificate is set.
+  /// A session with the default certificate, or `null` if there is none.
   static Future<CertificateSession?> fromDefault() async {
     final cert = await _platform.getDefaultCertificate();
     return cert == null ? null : CertificateSession._(cert);
   }
 
-  /// Signs [data] using this certificate's private key.
+  /// Signs [data] with this session's certificate, even if another one has
+  /// become the default since.
   ///
-  /// With no [format], this produces a bare PKCS#1 signature over [data] and
-  /// nothing leaves the device.
-  ///
-  /// With a [format], it produces an advanced signature — CAdES, PAdES or
-  /// XAdES — using the @firma three-phase protocol. **That sends [data] to
-  /// the signing service.** The private key never leaves the device, but the
-  /// document does; that is inherent to how the envelopes are built, not a
-  /// choice this package makes. Callers handling confidential documents
-  /// should know this before passing a format.
+  /// With no [format] this is a bare PKCS#1 signature, made on the device.
+  /// With one it is a CAdES, PAdES or XAdES signature through the @firma
+  /// service, and **[data] is sent to that service** over [transport]. The
+  /// private key never leaves the device.
   ///
   /// ```dart
-  /// // Raw PKCS#1 — offline, nothing transmitted.
   /// final raw = await session.sign(bytes);
-  ///
-  /// // A PAdES envelope — the document is sent to the service.
-  /// final pades = await session.sign(bytes, format: SignatureFormat.pades);
+  /// final pades = await session.sign(
+  ///   bytes,
+  ///   format: SignatureFormat.pades,
+  ///   transport: myTransport,
+  /// );
   /// ```
   ///
-  /// Throws [TriphaseException] when a format is given and the service call
-  /// fails; the subclass says whether it was the transport, the service or a
-  /// malformed response.
+  /// Throws [CertificateError], or [TriphaseException] when the service
+  /// exchange fails.
   Future<Uint8List> sign(
     Uint8List data, {
     CertSignAlgorithm algorithm = CertSignAlgorithm.sha256rsa,
@@ -80,34 +62,31 @@ class CertificateSession {
     String extraParams = TriphaseRequests.defaultExtraParams,
   }) {
     if (format == null) {
-      return _platform.signWithDefaultCertificate(data, algorithm: algorithm);
+      return _signPkcs1(data, algorithm);
     }
     if (transport == null) {
       throw ArgumentError.value(
         transport,
         'transport',
-        'an advanced signature needs a transport: this package performs no '
-            'network I/O of its own, so the caller supplies the HTTP client',
+        'an advanced signature needs one: this package does no network I/O',
       );
     }
     return TriphaseClient(transport: transport, serviceUrl: serviceUrl).sign(
       document: data,
-      // Every certificate the platform could supply, comma-separated, which
-      // is the form Android's signer sends. The service needs the
-      // intermediates to validate a certificate whose issuer it does not
-      // already hold; `signingChain` falls back to the leaf when the platform
-      // could not build a path.
       certificateBase64: certificate.signingChain.map(base64.encode).join(','),
       format: format,
       algorithm: algorithm.triphaseAlgorithm,
       extraParams: extraParams,
-      // The service asks for a signature over the payload it returns, under
-      // the same algorithm — which is exactly what the platform's signing
-      // entry point does.
-      signPkcs1: (payload) =>
-          _platform.signWithDefaultCertificate(payload, algorithm: algorithm),
+      signPkcs1: (payload) => _signPkcs1(payload, algorithm),
     );
   }
+
+  Future<Uint8List> _signPkcs1(Uint8List data, CertSignAlgorithm algorithm) =>
+      _platform.signWithCertificate(
+        certificate.serialNumber,
+        data,
+        algorithm: algorithm,
+      );
 
   /// Deletes this certificate from the device keystore.
   Future<void> delete() =>

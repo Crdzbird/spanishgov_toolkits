@@ -1,14 +1,9 @@
 import 'package:felectronic_certificates_platform_interface/felectronic_certificates_platform_interface.dart';
 import 'package:felectronic_triphase/felectronic_triphase.dart';
 
-/// Maps this package's algorithm vocabulary onto the signing service's.
+/// Maps this package's algorithms to the names the signing service uses.
 ///
-/// The two vocabularies exist independently — `CertSignAlgorithm` is what the
-/// platform channel speaks, `SignatureAlgorithm` is Java's JCA spelling that
-/// the @firma service matches on — so they are related here, once, and
-/// exhaustively. A `switch` without a default means adding a value to either
-/// enum is a compile error rather than a signature the service silently
-/// rejects.
+/// There is no default, so a new algorithm does not compile until it has one.
 extension CertSignAlgorithmTriphase on CertSignAlgorithm {
   /// The name the signing service expects.
   SignatureAlgorithm get triphaseAlgorithm => switch (this) {

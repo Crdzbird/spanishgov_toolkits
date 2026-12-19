@@ -73,27 +73,28 @@ await signWithDefaultCertificate(
 
 | Android | iOS |
 |:-------:|:---:|
-| API 28+ | iOS 13+ |
+| API 24+ | iOS 13+ |
 
 ## Installation
 
 ```yaml
 dependencies:
-  felectronic_certificates: ^1.0.0
+  felectronic_certificates: ^1.1.0
 ```
 
 ### Android Setup
 
-This plugin depends on a bundled AAR (`certificatesigner-release.aar`) for certificate operations. Add the certificate-signer module to your app's `settings.gradle.kts`:
+None. Version 1.0 needed the `:certificate-signer` module in your app's
+`settings.gradle.kts`; you can remove those lines.
 
-```kotlin
-// android/settings.gradle.kts
-include(":certificate-signer")
-project(":certificate-signer").projectDir =
-    file("../path-to/felectronic_certificates_android/android/certificate-signer")
-```
+Android keeps certificates in the system KeyChain, so the user takes part:
 
-The plugin's `build.gradle.kts` will automatically link the AAR when the `:certificate-signer` project is found.
+- `importCertificate` opens the system installer, which asks for the password
+  again. It throws `CertImportCancelledError` if the user backs out.
+- The app can use a certificate once the user has chosen it with
+  `selectDefaultCertificate`. `getAllCertificates` lists those.
+- Only the user can remove one, so the delete functions open the settings screen
+  for it.
 
 ### iOS Setup
 
@@ -166,6 +167,9 @@ final ecSignature = await signWithDefaultCertificate(
   data,
   algorithm: CertSignAlgorithm.sha256ec,
 );
+
+// Sign with a certificate that is not the default
+final other = await signWithCertificate('AB12CD34', data);
 ```
 
 ### Delete a Certificate
@@ -180,7 +184,7 @@ await deleteCertificateBySerialNumber('AB12CD34');
 
 ## CertificateSession
 
-`CertificateSession` wraps a selected certificate for repeated operations without re-selecting each time:
+`CertificateSession` wraps a selected certificate for repeated operations without re-selecting each time. It keeps signing with that certificate even if another one becomes the default:
 
 ```dart
 // From the native picker
@@ -277,7 +281,7 @@ This is a federated Flutter plugin:
 |---------|-------------|
 | `felectronic_certificates` | App-facing API |
 | `felectronic_certificates_platform_interface` | Platform interface + models |
-| `felectronic_certificates_android` | Android implementation (KeyStore + AAR) |
+| `felectronic_certificates_android` | Android implementation (KeyChain) |
 | `felectronic_certificates_ios` | iOS implementation (Keychain) |
 
 Platform communication uses [Pigeon](https://pub.dev/packages/pigeon) for type-safe bindings.

@@ -2,7 +2,7 @@ name: felectronic_certificates_ios
 description: >-
   iOS implementation of the felectronic_certificates plugin
   using Security.framework for Keychain certificate management.
-version: 1.0.0
+version: 1.1.0
 repository: https://github.com/Crdzbird/spanishgov_toolkits
 issue_tracker: https://github.com/Crdzbird/spanishgov_toolkits/issues
 topics:
@@ -26,7 +26,7 @@ flutter:
         dartPluginClass: FelectronicCertificatesIOS
 
 dependencies:
-  felectronic_certificates_platform_interface: ^1.0.0
+  felectronic_certificates_platform_interface: ^1.1.0
   flutter:
     sdk: flutter
 

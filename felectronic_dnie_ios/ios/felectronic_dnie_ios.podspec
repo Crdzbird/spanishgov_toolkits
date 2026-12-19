@@ -168,7 +168,7 @@ iOS implementation for reading and signing with Spanish electronic DNIe
 
   # Keep the rest available on disk for the search paths, without adding them
   # to any build phase.
-  s.preserve_paths   = 'felectronic_dnie_ios/Sources/**/*.h'
+  s.preserve_paths   = 'felectronic_dnie_ios/Sources/**/*.h', 'Frameworks/**/*'
 
   # The whole Objective-C surface of this pod is non-ARC:
   #   * the 1,305 j2objc-transpiled files use manual retain/release and
@@ -203,48 +203,24 @@ iOS implementation for reading and signing with Spanish electronic DNIe
   #   from javac internals it was not written against, and JAVA_HOME must be the
   #   real JDK home -- Homebrew's opt/openjdk@11 symlink lacks lib/jrt-fs.jar.
   #
-  s.vendored_frameworks = 'Frameworks/JRE.xcframework'
+  # The runtime is linked once, into the app. As a static framework this pod
+  # has no link step of its own, whatever linkage the Podfile asks for. Linked
+  # into both, as it used to be, it doubled in size and raced CocoaPods' copy of
+  # the xcframework, so the first clean build failed with "Library 'jre_emul'
+  # not found".
   #
-  # 'jre_emul' is listed here as well as coming from the xcframework. CocoaPods
-  # adds -ljre_emul to this pod's own link flags, but does not propagate it to
-  # the app target, which is where the transpiled code's symbols finally have to
-  # resolve -- the pod builds static, so its undefined externals are the app's
-  # problem. Listing it in s.libraries puts the flag in both, and both already
-  # get the xcframework's directory on LIBRARY_SEARCH_PATHS. Without it the app
-  # link fails with ~100 undefined JavaLang/JavaIo/JavaNet symbols while the
-  # pod itself links cleanly.
+  # For the same reason it is not in `vendored_frameworks`: that would add the
+  # copy, and a second reference to the same archive.
+  s.static_framework = true
+
   # iconv: the emulated JRE's charset conversion calls iconv_open/iconvctl.
   # z and icucore are j2objc's other documented system dependencies.
-  s.libraries           = 'z', 'icucore', 'iconv'
+  s.libraries        = 'z', 'icucore', 'iconv'
 
-  # The runtime is force-loaded rather than linked with -l.
-  #
-  # A static archive only yields the members needed at the point it appears on
-  # the link line. CocoaPods sorts -l flags alphabetically, so -ljre_emul lands
-  # before -framework felectronic_dnie_ios -- nothing references the runtime
-  # yet, the linker keeps nothing, and the app fails with ~100 undefined
-  # JavaLang/JavaIo/JavaNet symbols even though the archive is present, on the
-  # search path, and demonstrably defines every one of them.
-  #
-  # The path is PODS_XCFRAMEWORKS_BUILD_DIR, which CocoaPods defines for the app
-  # target as well as this pod, and which its own copy phase fills with the
-  # slice matching the SDK being built. That avoids naming ios-arm64 versus
-  # ios-arm64_x86_64-simulator here -- both are arm64 and cannot be lipo'd together,
-  # which is what the xcframework exists to solve.
-  #
-  # Do not use PODS_TARGET_SRCROOT: it is pod-scoped, expands to nothing in the
-  # app target, and the resulting force_load path silently fails to resolve.
-  # Loaded from the source tree, NOT from PODS_XCFRAMEWORKS_BUILD_DIR.
-  #
-  # CocoaPods' [CP] Copy XCFrameworks phase populates that directory, but it
-  # does not reliably run before the app links: a build immediately after
-  # `pod install` fails with ~100 undefined symbols, and the slice appears in
-  # the intermediates only afterwards. Pointing at the vendored xcframework
-  # directly removes the ordering dependency entirely.
-  #
-  # PODS_ROOT is defined for the app target; PODS_TARGET_SRCROOT is not. The
-  # slice is chosen by SDK because device and simulator are both arm64 and
-  # cannot be merged with lipo.
+  # The whole runtime is loaded, because it finds some of its own classes by
+  # name: charsets and security providers among them. The slice is chosen by SDK,
+  # since device and simulator are both arm64 and cannot be merged with lipo.
+  # PODS_ROOT is defined for the app target; PODS_TARGET_SRCROOT is not.
   s.user_target_xcconfig = {
     # Same reason as the header paths: the umbrella pulls in transpiled
     # headers that are not themselves module members, and the app builds this
@@ -280,17 +256,6 @@ s.dependency 'Flutter'
   s.platform         = :ios, '15.0'
 
   s.pod_target_xcconfig = {
-    # The pod links before the app and needs the runtime too: with
-    # use_frameworks! this pod is its own framework, and the undefined
-    # symbols reported against Pods.xcodeproj are its link, not Runner's.
-    # -ljre_emul from the vendored xcframework resolves through
-    # PODS_XCFRAMEWORKS_BUILD_DIR, which the copy phase has not
-    # necessarily filled yet; force-loading from the source tree removes
-    # that ordering dependency.
-    'OTHER_LDFLAGS[sdk=iphoneos*]' =>
-      '$(inherited) -force_load "$(PODS_ROOT)/../.symlinks/plugins/felectronic_dnie_ios/ios/Frameworks/JRE.xcframework/ios-arm64/libjre_emul.a"',
-    'OTHER_LDFLAGS[sdk=iphonesimulator*]' =>
-      '$(inherited) -force_load "$(PODS_ROOT)/../.symlinks/plugins/felectronic_dnie_ios/ios/Frameworks/JRE.xcframework/ios-arm64_x86_64-simulator/libjre_emul.a"',
     'DEFINES_MODULE' => 'YES',
     'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386',
     # No SWIFT_OBJC_BRIDGING_HEADER: bridging headers are unsupported in

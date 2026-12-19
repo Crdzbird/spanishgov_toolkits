@@ -103,6 +103,15 @@ abstract class FelectronicCertificatesHostApi {
     CertSignAlgorithmMessage algorithm,
   );
 
+  /// Signs [data] with the private key of the certificate [serialNumber]
+  /// names, whichever one is the default.
+  @async
+  Uint8List signWithCertificate(
+    String serialNumber,
+    Uint8List data,
+    CertSignAlgorithmMessage algorithm,
+  );
+
   /// Imports a PKCS#12 (.p12/.pfx) file into the device keystore.
   @async
   void importCertificate(Uint8List pkcs12Data, String? password, String? alias);

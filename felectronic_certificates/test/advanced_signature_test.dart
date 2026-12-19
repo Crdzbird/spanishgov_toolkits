@@ -433,6 +433,13 @@ class _FakePlatform extends FelectronicCertificatesPlatform
       hasDefault ? _certificate : null;
 
   @override
+  Future<Uint8List> signWithCertificate(
+    String serialNumber,
+    Uint8List data, {
+    CertSignAlgorithm algorithm = CertSignAlgorithm.sha256rsa,
+  }) => signWithDefaultCertificate(data, algorithm: algorithm);
+
+  @override
   Future<Uint8List> signWithDefaultCertificate(
     Uint8List data, {
     CertSignAlgorithm algorithm = CertSignAlgorithm.sha256rsa,
