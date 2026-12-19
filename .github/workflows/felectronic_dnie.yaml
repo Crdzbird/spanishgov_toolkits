@@ -134,7 +134,8 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: "temurin"
-          java-version: "17"
+          # Lint, which release builds run, crashes on 17.
+          java-version: "21"
 
       - uses: subosito/flutter-action@v2
         with:
