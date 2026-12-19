@@ -197,6 +197,12 @@ print('OCSP: ${cert.ocspUrls}');
 
 See the [felectronic_x509 README](felectronic_x509/README.md) for the full API reference.
 
+## Performance
+
+`felectronic_x509` parses a DNIe-like certificate in 4.8 microseconds, against 31.3
+for version 1.0.0 and 6.1 for the fastest of five other libraries. The
+[benchmark](benchmark/README.md) has the rest, and how to run it.
+
 ## Development
 
 ### Prerequisites

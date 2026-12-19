@@ -11,8 +11,8 @@ class X509Name {
   /// Creates an [X509Name] from its attributes in order, where an OID can
   /// appear more than once.
   X509Name.fromEntries(List<MapEntry<String, String>> entries)
-      : attributes = Map.unmodifiable(Map.fromEntries(entries)),
-        _entries = List.unmodifiable(entries);
+      : attributes = {for (final entry in entries) entry.key: entry.value},
+        _entries = entries;
 
   /// Raw RDN attributes as OID -> value pairs.
   ///
