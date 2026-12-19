@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -46,8 +46,9 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -96,7 +97,6 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
 /// Result of a successful DNIe signing or certificate-reading operation.
 class DnieSignedDataMessage {
   DnieSignedDataMessage({
@@ -112,15 +112,12 @@ class DnieSignedDataMessage {
   String certificate;
 
   List<Object?> _toList() {
-    return <Object?>[
-      signedData,
-      signedDataBase64,
-      certificate,
-    ];
+    return <Object?>[signedData, signedDataBase64, certificate];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static DnieSignedDataMessage decode(Object result) {
     result as List<Object?>;
@@ -140,7 +137,9 @@ class DnieSignedDataMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(signedData, other.signedData) && _deepEquals(signedDataBase64, other.signedDataBase64) && _deepEquals(certificate, other.certificate);
+    return _deepEquals(signedData, other.signedData) &&
+        _deepEquals(signedDataBase64, other.signedDataBase64) &&
+        _deepEquals(certificate, other.certificate);
   }
 
   @override
@@ -171,15 +170,12 @@ class DnieCardProbeMessage {
   String tagId;
 
   List<Object?> _toList() {
-    return <Object?>[
-      isValidDnie,
-      atrHex,
-      tagId,
-    ];
+    return <Object?>[isValidDnie, atrHex, tagId];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static DnieCardProbeMessage decode(Object result) {
     result as List<Object?>;
@@ -199,7 +195,9 @@ class DnieCardProbeMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(isValidDnie, other.isValidDnie) && _deepEquals(atrHex, other.atrHex) && _deepEquals(tagId, other.tagId);
+    return _deepEquals(isValidDnie, other.isValidDnie) &&
+        _deepEquals(atrHex, other.atrHex) &&
+        _deepEquals(tagId, other.tagId);
   }
 
   @override
@@ -214,10 +212,7 @@ class DnieCardProbeMessage {
 
 /// NFC hardware status of the device.
 class DnieNfcStatusMessage {
-  DnieNfcStatusMessage({
-    required this.isAvailable,
-    required this.isEnabled,
-  });
+  DnieNfcStatusMessage({required this.isAvailable, required this.isEnabled});
 
   /// Whether the device has NFC hardware.
   bool isAvailable;
@@ -226,14 +221,12 @@ class DnieNfcStatusMessage {
   bool isEnabled;
 
   List<Object?> _toList() {
-    return <Object?>[
-      isAvailable,
-      isEnabled,
-    ];
+    return <Object?>[isAvailable, isEnabled];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static DnieNfcStatusMessage decode(Object result) {
     result as List<Object?>;
@@ -252,7 +245,8 @@ class DnieNfcStatusMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(isAvailable, other.isAvailable) && _deepEquals(isEnabled, other.isEnabled);
+    return _deepEquals(isAvailable, other.isAvailable) &&
+        _deepEquals(isEnabled, other.isEnabled);
   }
 
   @override
@@ -265,7 +259,6 @@ class DnieNfcStatusMessage {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -273,13 +266,13 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is DnieSignedDataMessage) {
+    } else if (value is DnieSignedDataMessage) {
       buffer.putUint8(129);
       writeValue(buffer, value.encode());
-    }    else if (value is DnieCardProbeMessage) {
+    } else if (value is DnieCardProbeMessage) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    }    else if (value is DnieNfcStatusMessage) {
+    } else if (value is DnieNfcStatusMessage) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
     } else {
@@ -309,38 +302,46 @@ class FelectronicDnieHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   FelectronicDnieHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   /// Signs [data] on the device with the DNIe private key via NFC.
   ///
   /// Answers a raw PKCS#1 v1.5 signature, SHA-512 with RSA, and makes no
   /// network call. [certificateType] selects which certificate to use:
   /// `'SIGN'` or `'AUTH'`.
-  Future<DnieSignedDataMessage> sign(Uint8List data, String can, String pin, int timeout, String certificateType) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.sign$pigeonVar_messageChannelSuffix';
+  Future<DnieSignedDataMessage> sign(
+    Uint8List data,
+    String can,
+    String pin,
+    int timeout,
+    String certificateType,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.sign$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[data, can, pin, timeout, certificateType]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[data, can, pin, timeout, certificateType],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as DnieSignedDataMessage;
   }
 
@@ -348,27 +349,36 @@ class FelectronicDnieHostApi {
   /// [data] and the certificate chain to the remote signing service.
   ///
   /// [certificateType] selects which certificate to use: `'SIGN'` or `'AUTH'`.
-  Future<DnieSignedDataMessage> signCades(Uint8List data, String can, String pin, int timeout, String certificateType) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.signCades$pigeonVar_messageChannelSuffix';
+  Future<DnieSignedDataMessage> signCades(
+    Uint8List data,
+    String can,
+    String pin,
+    int timeout,
+    String certificateType,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.signCades$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[data, can, pin, timeout, certificateType]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[data, can, pin, timeout, certificateType],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as DnieSignedDataMessage;
   }
 
   /// Stops an in-progress NFC signing operation.
   Future<void> stopSign() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.stopSign$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.stopSign$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -377,51 +387,59 @@ class FelectronicDnieHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Reads the certificate from the DNIe without signing data.
   ///
   /// [certificateType] selects which certificate to read: `'SIGN'` or `'AUTH'`.
-  Future<DnieSignedDataMessage> readCertificate(String can, String pin, int timeout, String certificateType) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.readCertificate$pigeonVar_messageChannelSuffix';
+  Future<DnieSignedDataMessage> readCertificate(
+    String can,
+    String pin,
+    int timeout,
+    String certificateType,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.readCertificate$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[can, pin, timeout, certificateType]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[can, pin, timeout, certificateType],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as DnieSignedDataMessage;
   }
 
   /// Probes an NFC card to check if it is a valid DNIe.
   /// No CAN or PIN required.
   Future<DnieCardProbeMessage> probeCard(int timeout) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.probeCard$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.probeCard$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[timeout]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[timeout],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as DnieCardProbeMessage;
   }
 
@@ -429,26 +447,34 @@ class FelectronicDnieHostApi {
   /// attempt.
   ///
   /// [certificateType] selects which certificate: `'SIGN'` or `'AUTH'`.
-  Future<void> verifyPin(String can, String pin, int timeout, String certificateType) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.verifyPin$pigeonVar_messageChannelSuffix';
+  Future<void> verifyPin(
+    String can,
+    String pin,
+    int timeout,
+    String certificateType,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.verifyPin$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[can, pin, timeout, certificateType]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[can, pin, timeout, certificateType],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Checks if NFC hardware is available and enabled.
   Future<DnieNfcStatusMessage> checkNfcAvailability() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.checkNfcAvailability$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.felectronic_dnie_platform_interface.FelectronicDnieHostApi.checkNfcAvailability$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -457,11 +483,10 @@ class FelectronicDnieHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as DnieNfcStatusMessage;
   }
 }
