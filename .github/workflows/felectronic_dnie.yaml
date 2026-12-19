@@ -116,9 +116,7 @@ jobs:
             adb wait-for-device
             adb devices
             flutter devices
-            flutter test integration_test/app_test.dart
-            flutter test integration_test/dnie_without_nfc_test.dart
-            flutter test integration_test/certificates_test.dart
+            flutter test integration_test/all_tests.dart
           working-directory: felectronic_dnie/example
 
   kotlin:
@@ -187,6 +185,4 @@ jobs:
         run: |
           DEVICE=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl boot "$DEVICE" || true
-          flutter test integration_test/app_test.dart -d "$DEVICE"
-          flutter test integration_test/dnie_without_nfc_test.dart -d "$DEVICE"
-          flutter test integration_test/certificates_test.dart -d "$DEVICE"
+          flutter test integration_test/all_tests.dart -d "$DEVICE"

@@ -67,11 +67,8 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.20")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
-
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-
     testImplementation("junit:junit:4.13.2")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("org.mockito:mockito-core:5.25.0")
 }

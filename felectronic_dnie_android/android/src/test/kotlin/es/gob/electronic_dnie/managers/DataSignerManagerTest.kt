@@ -1,10 +1,7 @@
 package es.gob.electronic_dnie.managers
 
+import es.gob.electronic_dnie.TestKeys
 import es.gob.electronic_dnie.utils.DSSigningException
-import org.bouncycastle.asn1.x500.X500Name
-import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
-import org.bouncycastle.cert.jcajce.JcaX509v3CertificateBuilder
-import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 import org.bouncycastle.util.encoders.Base64
 import org.bouncycastle.util.encoders.Hex
 import org.junit.Assert.assertArrayEquals
@@ -13,33 +10,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigInteger
-import java.security.KeyPair
-import java.security.KeyPairGenerator
-import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.Signature
 import java.security.interfaces.RSAPublicKey
-import java.security.cert.X509Certificate
-import java.util.Date
 
 class DataSignerManagerTest {
 
-    private val keyPair: KeyPair = KeyPairGenerator.getInstance("RSA")
-        .apply { initialize(2048) }
-        .generateKeyPair()
-
-    private val certificate: X509Certificate = JcaX509CertificateConverter().getCertificate(
-        JcaX509v3CertificateBuilder(
-            X500Name("CN=TEST, SERIALNUMBER=IDCES-12345678Z"),
-            BigInteger.ONE,
-            Date(0),
-            Date(4_102_444_800_000),
-            X500Name("CN=TEST, SERIALNUMBER=IDCES-12345678Z"),
-            keyPair.public
-        ).build(JcaContentSignerBuilder("SHA256withRSA").build(keyPair.private))
-    )
-
-    private val keyEntry = KeyStore.PrivateKeyEntry(keyPair.private, arrayOf(certificate))
+    private val keyPair = TestKeys.pair
+    private val certificate = TestKeys.certificate
+    private val keyEntry = TestKeys.entry
 
     private val challenge = "one-time server challenge".toByteArray()
 

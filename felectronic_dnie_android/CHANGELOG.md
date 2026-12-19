@@ -24,8 +24,8 @@
 ### Changed
 
 - Compiles against Android 16 (API 36) with BouncyCastle 1.87 and coroutines
-  1.11.0. Core KTX, AppCompat, Gson, Security Crypto, the OkHttp logging
-  interceptor and kotlin-reflect are gone: nothing used them.
+  1.11.0. Retrofit, OkHttp, Gson, Core KTX, AppCompat, Security Crypto and
+  kotlin-reflect are gone.
 
 ### Added
 
@@ -33,6 +33,8 @@
 
 ### Fixed
 
+- `signCades` reports a service that answers `OK` with no signature as a failure,
+  rather than as an empty signature.
 - Release builds could not read a DNIe at all. R8 removed the key store and
   signature classes, which jmulticard names only in strings. The plugin now
   ships the rule that keeps them, so apps have nothing to add.

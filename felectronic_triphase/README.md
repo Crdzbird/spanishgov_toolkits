@@ -7,7 +7,7 @@ to the Spanish government's signing service while the private key stays on the
 device. Shared by the electronic-certificate and DNIe signing paths, which run
 the identical protocol and differ only in how the signature is produced.
 
-Most callers do not use this package directly — `felectronic_certificates`
+Most callers do not use this package directly: `felectronic_certificates`
 exposes it through `CertificateSession.sign(data, format: ...)`.
 
 ## How it works
@@ -15,15 +15,15 @@ exposes it through `CertificateSession.sign(data, format: ...)`.
 Building an advanced signature needs the whole document and a good deal of
 format-specific machinery, so the service does it in three phases:
 
-1. **Pre-sign** — the client sends the document and its certificate; the
+1. **Pre-sign**: the client sends the document and its certificate; the
    service returns a session document naming the bytes to sign.
-2. **Sign** — the client signs those bytes. This is the only phase that touches
+2. **Sign**: the client signs those bytes. This is the only phase that touches
    the private key, and the only phase where a certificate and a DNIe differ.
-3. **Post-sign** — the client returns the session with the signature attached;
+3. **Post-sign**: the client returns the session with the signature attached;
    the service assembles the envelope.
 
 **The document is sent to the service.** The private key never leaves the
-device, but the document does — that is inherent to the design, not a choice
+device, but the document does. That is inherent to the design, not a choice
 this package makes. If you are signing confidential material, know this before
 choosing a format.
 
@@ -98,28 +98,13 @@ Note that the service reports some of its own failures with HTTP 200 and an
 
 ## Reference implementation
 
-Three implementations of this protocol exist in this repository. Only one has
-ever run against the real service:
+The Android side of `felectronic_dnie` has its own copy of this protocol, so that
+the card is only held once. It sends what the government's Android client has
+sent to the real service, and every encoding decision here follows it.
 
-| | Runs today | |
-| --- | --- | --- |
-| `TriPhaseSignerManager` (Kotlin, Android) | yes | the reference |
-| `ThreePhaseSigningService` (Swift, iOS) | no — its pod has never linked | |
-| this package | not yet | matched against the Kotlin |
-
-Every encoding decision here follows the Kotlin. That matters more than it
-sounds — where the two platform implementations disagreed, the Swift was
-wrong, because it has never run to be proved otherwise. It sent the
-certificate as standard base64 rather than URL-safe, and defaulted to XAdES
-where Android sent CAdES, so the same call produced a different envelope
-depending on the device. Both are now aligned to Android.
-
-One spelling is worth calling out because it looks like a mistake and is not:
-the formats go on the wire **lowercase** (`cades`, `pades`, `xades`) even
-though the standards capitalize them, while the algorithms keep their
-mixed-case Java spelling (`SHA512withRSA`). Both platform implementations do
-this. Tidying the formats into `CAdES` would be a change the service never
-asked for.
+One spelling looks like a mistake and is not: the formats go on the wire
+**lowercase** (`cades`, `pades`, `xades`) even though the standards capitalize
+them, while the algorithms keep their mixed-case Java spelling (`SHA512withRSA`).
 
 ## What has been diffed against the Kotlin
 
@@ -137,10 +122,10 @@ The whole protocol surface, line by line:
 - post-sign response: plain text, `OK` prefix required, then decode
 - `ERR-` detection
 
-Three differences are deliberate. Failures carry the response body, where
-Android reports only the HTTP status text. The session is located by parsing
-rather than by regex, which tolerates a `PRE` value that spans lines. And the
-network and key are the caller's, so this package holds neither.
+Three differences are deliberate. Failures carry the response body. The session
+is read with an XML parser rather than a regular expression, and a session with
+several payloads has all of them signed. And the network and key are the
+caller's, so this package holds neither.
 
 The certificate chain matches: Android sends every certificate
 comma-separated, and so does this. `certificateBase64` takes that form —
