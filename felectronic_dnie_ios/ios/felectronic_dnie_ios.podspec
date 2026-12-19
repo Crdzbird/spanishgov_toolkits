@@ -68,7 +68,7 @@ iOS implementation for reading and signing with Spanish electronic DNIe
   # all 14 execution lanes sat idle.
   #
   # Not copying them at all avoids both problems. These headers are internal
-  # implementation detail of the transpiled Java code — nothing outside this
+  # implementation detail of the transpiled Java code: nothing outside this
   # pod imports them, and the framework's public surface is the Swift API plus
   # its generated `-Swift.h`. The compiler still finds them through
   # HEADER_SEARCH_PATHS below, which point into the source tree.
@@ -136,20 +136,20 @@ iOS implementation for reading and signing with Spanish electronic DNIe
   ]
 
   # ---------------------------------------------------------------------
-  # DnieProtocol — the native Swift protocol layer replacing jmulticard.
+  # DnieProtocol: the native Swift protocol layer replacing jmulticard.
   # ---------------------------------------------------------------------
   #
   # These sources are ALSO a standalone SwiftPM package (see DnieProtocol/),
   # which is how they are tested: `swift test` in that directory runs the whole
   # suite on macOS in under a second, with no simulator, no device and no card.
-  # CocoaPods compiles the same files into this framework. Keep both working —
+  # CocoaPods compiles the same files into this framework. Keep both working:
   # the package is the only place this code is currently exercised.
   #
   # Note what this does NOT depend on: nothing under jmulticard-objc, and no
   # j2objc runtime. It uses only CryptoKit, CommonCrypto and Security. So this
   # half of the pod links today, and is unaffected by the libjre_emul.a
   # blocker documented below. As DnieProtocol grows to cover what jmulticard
-  # does, the transpiled tree shrinks and eventually goes away — at which point
+  # does, the transpiled tree shrinks and eventually goes away: at which point
   # the blocker becomes irrelevant rather than solved.
   dnie_protocol_sources = 'DnieProtocol/Sources/DnieProtocol/**/*.swift'
 
@@ -281,7 +281,7 @@ s.dependency 'Flutter'
     # Scoped to this pod only; every other target keeps the default.
     'SWIFT_ENABLE_EXPLICIT_MODULES' => 'NO',
     'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) J2OBJC=1',
-    # Include roots only — NEVER recursive (`/**`).
+    # Include roots only: NEVER recursive (`/**`).
     #
     # The transpiled sources include path-style against these roots
     # (`#include "java/lang/Boolean.h"`, `#include "es/gob/jmulticard/..."`).
@@ -290,8 +290,8 @@ s.dependency 'Flutter'
     # `j2objc/java/lang/` on the include path, and that directory contains
     # Math.h, Time.h, Error.h, Character.h, System.h and Thread.h. macOS has a
     # case-insensitive filesystem, so the SDK's own `#include <math.h>` (from
-    # tgmath.h) resolved to Java's Math.h and every system module —
-    # Darwin, CoreFoundation, Foundation, UIKit — failed to build.
+    # tgmath.h) resolved to Java's Math.h and every system module
+    # (Darwin, CoreFoundation, Foundation, UIKit) failed to build.
     #
     # Rooted non-recursively there is no shadowing: Java's Math.h is only
     # reachable as "java/lang/Math.h", never as "math.h".

@@ -30,7 +30,7 @@ public struct ResponseApdu: Equatable, Sendable {
     return StatusWord(sw1: bytes[bytes.count - 2], sw2: bytes[bytes.count - 1])
   }
 
-  /// The payload — everything before the status word.
+  /// The payload: everything before the status word.
   ///
   /// Returns empty rather than trapping on a short response; jmulticard would
   /// throw a negative-array-size exception for inputs under two bytes.

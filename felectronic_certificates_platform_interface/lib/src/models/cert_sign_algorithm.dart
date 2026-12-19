@@ -26,7 +26,7 @@ enum CertSignAlgorithm {
 
   /// The legacy string spelling of this algorithm.
   ///
-  /// No longer used to cross the platform boundary — that is now a typed
+  /// No longer used to cross the platform boundary: that is now a typed
   /// enum. Retained because the Android AAR's signing API still takes this
   /// form, and it is useful for logging.
   final String value;

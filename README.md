@@ -29,12 +29,23 @@ These are implementation details of the federated plugins above. You do not need
 
 ## Platform Support
 
-| Package | Android | iOS | Pure Dart |
-|---------|:-------:|:---:|:---------:|
-| `felectronic_dnie` | API 28+ | iOS 15+ | |
-| `felectronic_clave` | API 24+ | iOS 15+ | |
-| `felectronic_certificates` | API 24+ | iOS 13+ | |
-| `felectronic_x509` | | | All platforms |
+| Package | Android | iOS | macOS | Web, Windows, Linux |
+|---------|:-------:|:---:|:-----:|:-------------------:|
+| `felectronic_dnie` | API 24+ | iOS 15+ | | |
+| `felectronic_certificates` | API 24+ | iOS 13+ | | |
+| `felectronic_clave` | API 24+ | iOS 15+ | macOS 12+ | Cl@ve Movil and tokens |
+| `felectronic_x509` | Yes | Yes | Yes | Yes |
+| `felectronic_triphase` | Yes | Yes | Yes | Yes |
+
+Every package compiles everywhere, so an app for several platforms can depend on
+them all. Where there is no support:
+
+- `checkNfcAvailability` reports no NFC, and the other DNIe operations throw
+  `DnieUnsupportedError`. Reading a DNIe needs NFC.
+- Certificate operations throw a `CertificateError`.
+- `ClaveRepository.login` throws a `ClaveError`, unless you give it a
+  `FlutterAppAuth` of your own. Cl@ve Movil needs no browser login, so it works,
+  but on the web the gateway has to allow your site with CORS.
 
 `felectronic_dnie` 3.0 and `felectronic_certificates_android` 1.1 require Flutter
 3.44 or newer, because their Android plugins use built-in Kotlin, and so does
@@ -186,6 +197,12 @@ print('OCSP: ${cert.ocspUrls}');
 
 See the [felectronic_x509 README](felectronic_x509/README.md) for the full API reference.
 
+## Performance
+
+`felectronic_x509` parses a DNIe-like certificate in 4.8 microseconds, against 31.3
+for version 1.0.0 and 6.1 for the fastest of five other libraries. The
+[benchmark](benchmark/README.md) has the rest, and how to run it.
+
 ## Development
 
 ### Prerequisites
@@ -217,7 +234,8 @@ Contributions are welcome. Please open an issue first to discuss what you would 
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/my-feature`)
-3. Run `flutter analyze` and `flutter test` for affected packages
+3. Run `dart analyze .` and `flutter test` for affected packages. Keep Dart files
+   under 100 lines, and explain things in doc comments rather than inline ones
 4. Commit your changes
 5. Open a pull request
 

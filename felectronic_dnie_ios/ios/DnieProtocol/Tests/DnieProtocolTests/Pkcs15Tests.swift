@@ -6,7 +6,7 @@ import XCTest
 /// **Scope limit, stated plainly:** these fixtures are built to the PKCS#15
 /// ASN.1 that `asn1/der/pkcs15/*.m` declares, not captured from a physical
 /// DNIe. They prove the decoder handles the specified shapes, optional-field
-/// permutations and padding — they do not prove it handles what a real card
+/// permutations and padding: they do not prove it handles what a real card
 /// emits. Validating against a genuine CDF/PrKDF dump (readily obtainable
 /// from the working Android build) remains outstanding before anything
 /// depends on this in production.
@@ -32,9 +32,9 @@ final class Pkcs15Tests: XCTestCase {
     label: String, id: [UInt8], path: [UInt8]
   ) -> [UInt8] {
     seq(
-      seq(utf8(label)),                   // commonObjectAttributes
-      seq(octets(id)),                    // classAttributes: iD
-      ctx(1, seq(octets(path)))           // [1] typeAttributes: value = Path
+      seq(utf8(label)),
+      seq(octets(id)),
+      ctx(1, seq(octets(path)))
     )
   }
 
@@ -42,9 +42,9 @@ final class Pkcs15Tests: XCTestCase {
     label: String, id: [UInt8], keyReference: Int, path: [UInt8]
   ) -> [UInt8] {
     seq(
-      seq(utf8(label)),                                  // commonObjectAttributes
-      seq(octets(id), tlv(0x03, [0x02, 0x74]), int(keyReference)),  // iD, usage, keyRef
-      ctx(1, seq(octets(path), int(128)))                // [1] value = Path, modulusLength
+      seq(utf8(label)),
+      seq(octets(id), tlv(0x03, [0x02, 0x74]), int(keyReference)),
+      ctx(1, seq(octets(path), int(128)))
     )
   }
 
@@ -102,7 +102,7 @@ final class Pkcs15Tests: XCTestCase {
 
   func testTrailingPaddingEndsParsingCleanly() throws {
     var bytes = certificateObject(label: "Cert", id: [0x01], path: [0x3F, 0x00])
-    bytes += [UInt8](repeating: 0xFF, count: 32)   // common card padding
+    bytes += [UInt8](repeating: 0xFF, count: 32)
     let cdf = try Pkcs15Cdf.decode(bytes)
     XCTAssertEqual(cdf.count, 1)
 
@@ -184,6 +184,9 @@ final class Pkcs15Tests: XCTestCase {
   /// The decoder must survive structures carrying multi-byte tags, which
   /// jmulticard's single-byte tag reader could not represent. `7F 49` is the
   /// CVC public-key tag that Stage 3 will need.
+  ///
+  /// The certificate parses, and the CVC-tagged record is read as its own
+  /// object rather than corrupting the stream.
   func testMultiByteTagInsideAStructureIsSkippedNotMisparsed() throws {
     var bytes = seq(
       seq(utf8("Cert")),
@@ -193,8 +196,6 @@ final class Pkcs15Tests: XCTestCase {
     bytes += BerTlv(tag: [0x7F, 0x49], value: [0xAA, 0xBB]).encoded
 
     let cdf = try Pkcs15Cdf.decode(bytes)
-    // The certificate parses, and the CVC-tagged record is read as its own
-    // object rather than corrupting the stream.
     XCTAssertEqual(cdf.count, 1)
     XCTAssertEqual(cdf.certificates[0].label, "Cert")
   }

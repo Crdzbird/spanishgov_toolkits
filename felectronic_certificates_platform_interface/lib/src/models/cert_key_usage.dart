@@ -39,8 +39,8 @@ enum CertKeyUsage {
   /// | `keyEncipherment`  | [encryption]     |
   /// | `dataEncipherment` | [encryption]     |
   ///
-  /// Note the deliberate split: it is `nonRepudiation` — not
-  /// `digitalSignature` — that maps to [signing], because a non-repudiable
+  /// Note the deliberate split: it is `nonRepudiation` (not
+  /// `digitalSignature`) that maps to [signing], because a non-repudiable
   /// electronic signature requires that bit. `digitalSignature` alone only
   /// establishes [authentication]. This mirrors the mapping the Android and
   /// iOS layers applied previously, so behaviour is unchanged.
@@ -49,7 +49,7 @@ enum CertKeyUsage {
   /// `encipherOnly`, `decipherOnly`) are ignored. Duplicates collapse,
   /// first occurrence wins, input order is preserved.
   ///
-  /// An empty result means the certificate carries no usages we model — it
+  /// An empty result means the certificate carries no usages we model: it
   /// is **not** a licence to assume the certificate can sign.
   static List<CertKeyUsage> fromX509Flags(List<String> flags) {
     final result = <CertKeyUsage>[];

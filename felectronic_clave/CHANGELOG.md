@@ -13,7 +13,8 @@
 ### Changed
 
 - `validateToken` makes one request instead of two while the token is fresh.
-- Nothing in the package uses `dart:io`, so it compiles for the web.
+- Nothing in the package uses `dart:io`, so it compiles for the web. Where
+  `flutter_appauth` has no implementation, `login` throws a `ClaveError`.
 
 ### Fixed
 

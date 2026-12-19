@@ -6,9 +6,9 @@ import Security
 ///
 /// Two halves, each carrying 32 bytes of key material:
 ///
-/// - **Internal authentication** — the card signs a block containing its half,
+/// - **Internal authentication**: the card signs a block containing its half,
 ///   `Kicc`, which the terminal recovers and verifies.
-/// - **External authentication** — the terminal signs a block containing its
+/// - **External authentication**: the terminal signs a block containing its
 ///   half, `Kifd`, which the card verifies.
 ///
 /// The session seed is `Kicc XOR Kifd`, so neither side alone determines the
@@ -17,10 +17,10 @@ import Security
 /// exponent.
 ///
 /// ```
-/// 6A ‖ PRND ‖ K ‖ SHA1(PRND ‖ K ‖ challenge ‖ identifier) ‖ BC
+/// 6A || PRND || K || SHA1(PRND || K || challenge || identifier) || BC
 /// ```
 ///
-/// ## Verification status — read before trusting this
+/// ## Verification status: read before trusting this
 ///
 /// This is the one part of the secure channel with **no external anchor**.
 /// The layout below is transcribed from the transpiled Java, and the tests
@@ -38,9 +38,9 @@ import Security
 /// messages to the card.
 public enum Cwa14890Authentication {
 
-  /// `0x6A` — opens an ISO 9796-2 recoverable message.
+  /// `0x6A`: opens an ISO 9796-2 recoverable message.
   public static let paddingStart: UInt8 = 0x6A
-  /// `0xBC` — closes it, and identifies the hash as SHA-1.
+  /// `0xBC`: closes it, and identifies the hash as SHA-1.
   public static let paddingEnd: UInt8 = 0xBC
 
   /// Bytes of key material contributed by each side.
@@ -63,12 +63,14 @@ public enum Cwa14890Authentication {
   ///
   /// If the result is not a well-formed ISO 9796-2 block, the value is
   /// reflected about the card's modulus and tried once more. That second
-  /// attempt is not a fallback for corrupt data — it is required by the
+  /// attempt is not a fallback for corrupt data: it is required by the
   /// scheme, which transmits `min(sig, n - sig)` so the signature always fits
   /// below the modulus.
   ///
   /// - Throws: ``SecureChannelError/authenticationFailed(_:)`` if neither form
   ///   parses or the recovered digest does not match.
+  ///
+  /// Reflect about the modulus: n - sig.
   public static func recoverCardKeyMaterial(
     signature: [UInt8],
     randomIfd: [UInt8],
@@ -80,7 +82,6 @@ public enum Cwa14890Authentication {
     var recovered = try cardKey.publicOperation(unwrapped)
 
     if !isWellFormed(recovered) {
-      // Reflect about the modulus: n - sig.
       let reflected = BigEndian.subtract(
         cardKey.modulus, BigEndian.stripLeadingZeros(unwrapped),
         width: terminalKey.modulusLength
@@ -112,7 +113,7 @@ public enum Cwa14890Authentication {
   public struct ExternalAuthentication: Equatable, Sendable {
     /// The bytes to send in EXTERNAL AUTHENTICATE.
     public let message: [UInt8]
-    /// `Kifd` — the terminal's contribution to the session seed.
+    /// `Kifd`: the terminal's contribution to the session seed.
     public let keyMaterial: [UInt8]
   }
 
@@ -122,6 +123,9 @@ public enum Cwa14890Authentication {
   /// exchange; they are parameters rather than generated internally so the
   /// construction can be tested deterministically. ``generate(...)`` is the
   /// entry point that draws them from the system generator.
+  ///
+  /// Transmit whichever of sig and n - sig is smaller, so the value is
+  /// unambiguously below the modulus. The card reverses this by trying both.
   public static func buildExternalAuthentication(
     prnd: [UInt8],
     keyMaterial kifd: [UInt8],
@@ -143,8 +147,6 @@ public enum Cwa14890Authentication {
 
     let signature = try terminalKey.privateOperation(block)
 
-    // Transmit whichever of sig and n - sig is smaller, so the value is
-    // unambiguously below the modulus. The card reverses this by trying both.
     let reflected = BigEndian.subtract(
       terminalKey.modulus, BigEndian.stripLeadingZeros(signature),
       width: terminalKey.modulusLength
@@ -201,7 +203,7 @@ public enum Cwa14890Authentication {
   /// Left-pads the card serial to eight bytes.
   ///
   /// From `getPaddedSerial`. A serial already eight bytes or longer is passed
-  /// through unchanged — the Java does not truncate, and neither does this.
+  /// through unchanged: the Java does not truncate, and neither does this.
   public static func paddedSerial(_ serial: [UInt8]) -> [UInt8] {
     serial.count >= 8
       ? serial
@@ -221,7 +223,7 @@ public enum Cwa14890Authentication {
     let digest: [UInt8]
   }
 
-  /// Splits `6A ‖ PRND ‖ K ‖ H ‖ BC`. `PRND` is whatever is left over, which
+  /// Splits `6A || PRND || K || H || BC`. `PRND` is whatever is left over, which
   /// is how the Java sizes it: `modulusLength - 32 - 20 - 2`.
   static func split(_ block: [UInt8]) throws -> RecoveredBlock {
     let prndLength = block.count - fixedOverhead
@@ -237,7 +239,7 @@ public enum Cwa14890Authentication {
     return RecoveredBlock(prnd: prnd, keyMaterial: keyMaterial, digest: digest)
   }
 
-  /// `SHA1(PRND ‖ K ‖ challenge ‖ identifier)`.
+  /// `SHA1(PRND || K || challenge || identifier)`.
   ///
   /// Binding the challenge is what stops a recorded exchange being replayed;
   /// binding the identifier is what stops it being redirected to a different

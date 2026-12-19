@@ -11,8 +11,8 @@ public enum BerTlvError: Error, Equatable, Sendable {
 ///
 /// ## Relationship to `es.gob.jmulticard.asn1.Tlv`
 ///
-/// That class decodes lengths exactly as BER specifies — short form below
-/// `0x80`, long form for `0x81`–`0x83`, and the indefinite form at `0x80`,
+/// That class decodes lengths exactly as BER specifies: short form below
+/// `0x80`, long form for `0x81` to `0x83`, and the indefinite form at `0x80`,
 /// which it accepts only for constructed tags. This decoder agrees with it on
 /// every length encoding, and differs in two narrow ways:
 ///
@@ -27,8 +27,8 @@ public enum BerTlvError: Error, Equatable, Sendable {
 ///    where the value ends.
 ///
 /// An earlier revision of this file claimed jmulticard's length handling was
-/// non-standard. That was a misreading of the transpiled source — two
-/// unrelated branches read as one — and the claim was wrong. Recorded here
+/// non-standard. That was a misreading of the transpiled source (two
+/// unrelated branches read as one) and the claim was wrong. Recorded here
 /// because the mistaken version was committed, and someone comparing the two
 /// implementations deserves the accurate account.
 ///
@@ -60,12 +60,17 @@ public struct BerTlv: Equatable, Sendable {
   }
 
   /// Decodes one TLV starting at `offset`.
+  ///
+  /// --- Tag: low 5 bits all set means the tag continues into further bytes,
+  /// each of which sets bit 7 while more follow (X.690 8.1.2).
+  ///
+  /// --- Length: short form is a single byte < 0x80; long form encodes the
+  /// byte-count of the length in the low 7 bits. 0x80 (indefinite) is not
+  /// valid in DER and is not accepted here.
   public static func decode(_ bytes: [UInt8], at offset: Int = 0) throws -> BerTlv {
     var i = offset
     guard i < bytes.count else { throw BerTlvError.truncated(atOffset: i) }
 
-    // --- Tag: low 5 bits all set means the tag continues into further bytes,
-    // each of which sets bit 7 while more follow (X.690 8.1.2).
     var tag: [UInt8] = [bytes[i]]
     if bytes[i] & 0x1F == 0x1F {
       repeat {
@@ -76,9 +81,6 @@ public struct BerTlv: Equatable, Sendable {
     }
     i += 1
 
-    // --- Length: short form is a single byte < 0x80; long form encodes the
-    // byte-count of the length in the low 7 bits. 0x80 (indefinite) is not
-    // valid in DER and is not accepted here.
     guard i < bytes.count else { throw BerTlvError.truncated(atOffset: i) }
     let first = bytes[i]
     i += 1
@@ -116,7 +118,7 @@ public struct BerTlv: Equatable, Sendable {
     while offset < bytes.count {
       let tlv = try decode(bytes, at: offset)
       out.append(tlv)
-      guard tlv.endOffset > offset else { break }  // defensive: never loop forever
+      guard tlv.endOffset > offset else { break }
       offset = tlv.endOffset
     }
     return out

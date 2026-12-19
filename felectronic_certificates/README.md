@@ -22,7 +22,7 @@ Flutter plugin for managing device-stored certificates. Import, sign with, list,
 
 Two kinds of signature, chosen per call.
 
-### Raw PKCS#1 — offline
+### Raw PKCS#1, offline
 
 The default. Signs on device; nothing is transmitted.
 
@@ -31,7 +31,7 @@ final session = await CertificateSession.fromDefault();
 final signature = await session!.sign(documentBytes);
 ```
 
-### CAdES, PAdES, XAdES — via the signing service
+### CAdES, PAdES and XAdES, through the signing service
 
 Pass a `format`. Building these envelopes needs the whole document and
 format-specific machinery, so the @firma service does it across three phases
@@ -46,7 +46,7 @@ final signature = await session.sign(
 ```
 
 > **The document is sent to the signing service.** The private key never leaves
-> the device, but the document does — that is how the envelopes are built, not
+> the device, but the document does: that is how the envelopes are built, not
 > a choice this package makes. Consider it before signing confidential
 > material.
 

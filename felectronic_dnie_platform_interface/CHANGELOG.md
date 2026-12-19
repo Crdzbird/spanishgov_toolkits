@@ -19,6 +19,7 @@
 
 ### Added
 
+- `UnsupportedFelectronicDnie`, the platform of the web and desktop.
 - `DnieCertificateX`: `toCertificateInfo()`, `toPersonalData()` and `nif` on an
   `X509Certificate`.
 

@@ -3,8 +3,8 @@ import Foundation
 /// Framing and status-word handling for CWA-14890 secure messaging.
 ///
 /// This type covers the parts of the secure channel that are pure byte
-/// manipulation. The cryptography that fills the data field — Triple DES in
-/// CBC mode for confidentiality, ISO 9797-1 retail MAC for integrity — is not
+/// manipulation. The cryptography that fills the data field (Triple DES in
+/// CBC mode for confidentiality, ISO 9797-1 retail MAC for integrity) is not
 /// here yet; see the note at the bottom of this file.
 public enum SecureMessaging {
 
@@ -44,7 +44,7 @@ public enum SecureMessaging {
 
 public extension StatusWord {
 
-  /// `66 88` — the card computed a different MAC than we sent.
+  /// `66 88`: the card computed a different MAC than we sent.
   ///
   /// Unrecoverable in practice: it means the send sequence counter or the
   /// session keys have diverged from the card's, so every later command will
@@ -67,11 +67,11 @@ public extension StatusWord {
   /// `Cwa14890OneV1Connection.transmit`.
   ///
   /// Two distinct wrong-length signals are handled, and they are handled
-  /// differently — a detail easy to get backwards:
+  /// differently: a detail easy to get backwards:
   ///
-  /// - `6C xx` (`MSB_INCORRECT_LE`) — the card states the correct length in
+  /// - `6C xx` (`MSB_INCORRECT_LE`): the card states the correct length in
   ///   `xx`, so the command is resent asking for exactly that.
-  /// - `62 xx` (`MSB_INCORRECT_LE_PACE`) — no usable length is offered, so the
+  /// - `62 xx` (`MSB_INCORRECT_LE_PACE`): no usable length is offered, so the
   ///   Java retries with `Le - 1` and converges by stepping down.
   ///
   /// The caller owns the retry loop, and must bound it: `resendWithOneLessByte`
@@ -100,9 +100,3 @@ public extension StatusWord {
 }
 
 // MARK: - Not yet implemented
-//
-// `AbstractApduEncrypter.protectAPDU` and `decryptResponseApdu` remain to be
-// ported. They need Triple DES in CBC mode and an ISO 9797-1 Algorithm 3
-// retail MAC, both reachable through CommonCrypto. Until those exist there is
-// no working secure channel — the pieces in this file are its framing, not the
-// channel itself.

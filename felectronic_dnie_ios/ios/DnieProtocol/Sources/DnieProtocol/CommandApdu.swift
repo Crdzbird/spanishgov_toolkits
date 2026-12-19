@@ -22,12 +22,13 @@ public struct CommandApdu: Equatable, Sendable {
   public let p1: UInt8
   public let p2: UInt8
 
-  /// Command data field. `nil` and `[]` encode differently — see the type doc.
+  /// Command data field. `nil` and `[]` encode differently: see the type doc.
   public let data: [UInt8]?
 
   /// Expected response length. `nil` omits the `Le` byte entirely.
   public let le: Int?
 
+  /// Note: emitted even when count == 0, matching jmulticard.
   public init(
     cla: UInt8,
     ins: UInt8,
@@ -50,7 +51,6 @@ public struct CommandApdu: Equatable, Sendable {
 
     if let data {
       if data.count <= 255 {
-        // Note: emitted even when count == 0, matching jmulticard.
         out.append(UInt8(truncatingIfNeeded: data.count))
       } else {
         out.append(0x00)

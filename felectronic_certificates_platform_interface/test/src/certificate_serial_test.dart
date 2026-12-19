@@ -1,16 +1,16 @@
 import 'package:felectronic_certificates_platform_interface/felectronic_certificates_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The canonical serial form is implemented three times — here, in
+/// The canonical serial form is implemented three times: here, in
 /// `KeychainCertificateManager.canonicalSerial` (Swift) and in
 /// `ElectronicCertificatesPlugin.canonicalSerial` (Kotlin). This suite is the
 /// specification those three have to agree on; the native copies are ported
 /// line for line from it.
 void main() {
   group('CertificateSerial.canonical', () {
+    /// SecCertificateCopySerialNumberData returns the DER INTEGER content
+    /// octets, which keep the 0x00 pad when the top bit is set.
     test('strips the DER sign-padding byte iOS reports', () {
-      // SecCertificateCopySerialNumberData returns the DER INTEGER content
-      // octets, which keep the 0x00 pad when the top bit is set.
       expect(CertificateSerial.canonical('00b5a1c3'), 'b5a1c3');
     });
 

@@ -32,7 +32,7 @@ import Foundation
 ///
 /// The derivation is a pure function and is tested against SHA-1 vectors
 /// computed independently of this code. What is **not** verified here is that
-/// the seed fed in is the one a real DNIe agrees on — that depends on the
+/// the seed fed in is the one a real DNIe agrees on: that depends on the
 /// authentication exchange, which needs physical hardware.
 public enum Cwa14890KeyDerivation {
 
@@ -43,7 +43,7 @@ public enum Cwa14890KeyDerivation {
   public static let macCounter: [UInt8] = [0x00, 0x00, 0x00, 0x02]
 
   /// Length of both derived keys, in bytes. A 16-byte key is used as a
-  /// two-key Triple DES key (K1‖K2, with K3 = K1).
+  /// two-key Triple DES key (K1||K2, with K3 = K1).
   public static let keyLength = 16
 
   /// Derives the session encryption key, `Kenc`.
@@ -56,7 +56,7 @@ public enum Cwa14890KeyDerivation {
     derive(seed: seed, counter: macCounter)
   }
 
-  /// `SHA1(seed ‖ counter)` truncated to 16 bytes.
+  /// `SHA1(seed || counter)` truncated to 16 bytes.
   static func derive(seed: [UInt8], counter: [UInt8]) -> [UInt8] {
     var hasher = Insecure.SHA1()
     hasher.update(data: seed)

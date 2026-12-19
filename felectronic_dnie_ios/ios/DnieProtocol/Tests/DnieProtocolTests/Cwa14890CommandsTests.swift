@@ -5,7 +5,7 @@ import XCTest
 ///
 /// Every expectation is transcribed from the transpiled Java. What these tests
 /// cannot check is the *order* the commands are sent in, or whether a real
-/// card accepts them — see the note on ``Cwa14890Commands``.
+/// card accepts them: see the note on ``Cwa14890Commands``.
 final class Cwa14890CommandsTests: XCTestCase {
 
   // MARK: - MSE SET
@@ -20,7 +20,6 @@ final class Cwa14890CommandsTests: XCTestCase {
     let data = apdu.data!
     XCTAssertEqual(data[0], 0x83, "public key reference tag")
     XCTAssertEqual(data[1], 0x0C, "always twelve bytes")
-    // The identifier is right-aligned in its twelve bytes.
     XCTAssertEqual(Array(data[2..<14]), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x02, 0x1F])
     XCTAssertEqual(Array(data[14...]), [0x84, 0x01, 0x02])
     XCTAssertEqual(data.count, 12 + 1 + 4)
@@ -50,7 +49,7 @@ final class Cwa14890CommandsTests: XCTestCase {
   }
 
   /// A computation uses P1 0x41 and the digital signature template, not the
-  /// authentication template — the pair that differs from every other MSE SET
+  /// authentication template: the pair that differs from every other MSE SET
   /// here.
   func testComputationUsesTheSignatureTemplate() {
     let apdu = Cwa14890Commands.setComputation(data: [0x80, 0x01, 0x02])
@@ -88,7 +87,6 @@ final class Cwa14890CommandsTests: XCTestCase {
     let certificate = [UInt8](repeating: 0x7F, count: 200)
     let apdu = Cwa14890Commands.verifyCertificate(certificate: certificate)
 
-    // 200 bytes still fits the short form.
     XCTAssertEqual(Array(apdu.bytes.prefix(5)), [0x00, 0x2A, 0x00, 0xAE, 0xC8])
     XCTAssertEqual(apdu.data, certificate)
   }

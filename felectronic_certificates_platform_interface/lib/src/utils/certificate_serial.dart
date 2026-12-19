@@ -41,7 +41,7 @@ abstract final class CertificateSerial {
 
   /// Whether two serials refer to the same certificate, comparing canonically.
   ///
-  /// Use this instead of `==` on raw serials — a value persisted by an
+  /// Use this instead of `==` on raw serials: a value persisted by an
   /// earlier version may still carry a platform-specific spelling.
   static bool same(String a, String b) => canonical(a) == canonical(b);
 }

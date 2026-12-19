@@ -56,7 +56,6 @@ final class CommandApduTests: XCTestCase {
   func testExtendedLcUsesThreeBytes() {
     let data = [UInt8](repeating: 0x42, count: 256)
     let apdu = CommandApdu(cla: 0x00, ins: 0x2A, p1: 0x00, p2: 0x00, data: data)
-    // 00 then the 16-bit length, per jmulticard.
     XCTAssertEqual(Array(apdu.bytes.prefix(7)), [0x00, 0x2A, 0x00, 0x00, 0x00, 0x01, 0x00])
     XCTAssertEqual(apdu.bytes.count, 4 + 3 + 256)
   }

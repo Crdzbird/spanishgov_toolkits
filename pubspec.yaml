@@ -68,5 +68,5 @@ melos:
         dart run pigeon --input pigeons/messages.dart
 
     verify:
-      description: Everything CI checks — format, analyze, test.
+      description: "Everything CI checks: format, analyze, test."
       run: melos run format-check && melos run analyze && melos run test

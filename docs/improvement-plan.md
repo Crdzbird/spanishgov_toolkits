@@ -7,13 +7,13 @@ simulator and with CI green.
 
 ## Where we started
 
-Measured on release builds of an empty Flutter 3.50 app, with and without
-`felectronic_dnie`:
+What `felectronic_dnie` adds to a release build of the same small app, on
+Flutter 3.50:
 
-| | Empty app | With the plugin | Cost |
+| | Without it | With it | Cost |
 |---|---|---|---|
-| Android, arm64 APK | 15.0 MB | 16.3 MB | 1.3 MB |
-| iOS, app bundle | 14.0 MB | 101.4 MB | 87.4 MB |
+| Android, arm64 APK | 13.8 MB | 16.3 MB | 2.6 MB |
+| iOS, app bundle | 12.4 MB | 101.4 MB | 89.0 MB |
 
 On iOS the transpiled Java runtime is linked twice: its 2,882 classes are in
 the app binary and again in the plugin framework.
@@ -32,8 +32,9 @@ correctness comes first.
 | 5 | Cl@ve | Lost sessions, polling, repeated discovery | Done |
 | 6 | Three-phase signing | Silent failures, speed, the second Kotlin implementation | Done |
 | 7 | iOS size | One copy of the runtime | Done, with phase 3 |
-| 8 | Web and desktop | Which packages can run there, and making them do it | Planned |
-| 9 | Benchmark | Against the published versions and other libraries | Planned |
+| 8 | Web and desktop | Which packages can run there, and making them do it | Done |
+| 9 | Benchmark | Against the published versions and other libraries | Done |
+| 10 | Cleanup | One style everywhere, and no test file over 100 lines | Done |
 
 ### 1. DNIe correctness
 
@@ -81,7 +82,7 @@ correctness comes first.
 
 | | Before | After |
 |---|---|---|
-| Parse a certificate | 33 us | 7.5 us |
+| Parse a certificate | 31 us | 4.8 us |
 | Read a 256 KB integer | 13.5 s | under 0.1 s |
 | Certificate with unique identifiers | Loses every extension | Keeps them |
 | Latin-1 name | Garbled | Read |
@@ -132,7 +133,7 @@ tests above would have caught it.
 | Release app | Before | After |
 |---|---|---|
 | App bundle | 101.4 MB | 60.7 MB |
-| Cost of the plugin | 87.4 MB | 46.7 MB |
+| Cost of the plugin | 89.0 MB | 48.4 MB |
 
 The Java runtime is linked once, into the app. This came with phase 3, because
 the same double linking made the first clean build fail, and removing the
@@ -144,14 +145,53 @@ test here would show, so it waits for the native Swift port to replace it.
 
 ### 8. Web and desktop
 
-`felectronic_x509` and `felectronic_triphase` already compile for the web.
-`felectronic_clave` needs its one `dart:io` import removed. Reading a DNIe
-needs NFC, so it stays on Android and iOS.
+| | Before | After |
+|---|---|---|
+| Compiles for the web | X.509 and three-phase | Every package |
+| Tests run in a browser | None | 332, in CI |
+| DNIe operation without NFC support | "Unable to establish connection on channel" | `DnieUnsupportedError` |
+| Cl@ve login without a browser plugin | `MissingPluginException` | A `ClaveError` that says what to do |
+| `AppleCertificates.isSupported` on macOS | `true`, and then nothing worked | `false` |
+
+Device certificates on macOS are not done. They would use the user's own
+keychain, and testing that needs a signed app with a keychain entitlement.
+Shipping code that handles private keys untested is worse than not having it.
 
 ### 9. Benchmark
 
-Compare certificate parsing and token decoding with other libraries, and
-everything that runs without a card with the published versions.
+The code and the results are in [benchmark](../benchmark/README.md). In short:
+
+| | Published | Now |
+|---|---|---|
+| Parse a DNIe-like certificate | 31.3 us | 4.8 us |
+| The fastest other library, of five | 6.1 us | |
+| `felectronic_dnie` in an Android app | 2.6 MB | 0.4 MB |
+| `felectronic_dnie` in an iOS app | 89.0 MB | 48.4 MB |
+
+It showed that `eid_icao` was still faster than the rewritten parser, so dates and
+object identifiers are now read without regular expressions or buffers, which
+took another third off.
+
+### 10. Cleanup
+
+Nothing here changes what a package does.
+
+- The 20 test files over 100 lines are now 66, named after what they test,
+  and their fakes are in `test/helpers`. The same 404 tests run.
+- Comments inside functions moved to the documentation of the function or test
+  they explain, or were dropped if they repeated the code.
+- Plain punctuation replaces dashes, arrows and emoji in code, comments and
+  documentation.
+
+Three kinds of file stay longer, because a tool needs each in one piece: the
+Pigeon definitions, generated code and the generated test certificates.
+
+## What is still open
+
+`felectronic_dnie_ios` does not support Swift Package Manager, and Flutter warns
+that it will become an error. The transpiled Java code cannot be built that way.
+The Swift port in `DnieProtocol` can, and has 159 passing tests, but it has never
+talked to a card, so replacing code that works with it needs one first.
 
 ## What only a card can prove
 

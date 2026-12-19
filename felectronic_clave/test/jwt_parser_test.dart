@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('JwtParser', () {
-    // Build a fake JWT with given payload
     String buildJwt(Map<String, dynamic> payload) {
       final header = base64Url.encode(utf8.encode('{"alg":"HS256"}'));
       final body = base64Url.encode(utf8.encode(jsonEncode(payload)));

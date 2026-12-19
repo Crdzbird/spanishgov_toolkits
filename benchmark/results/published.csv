@@ -1,0 +1,77 @@
+parse minimal_ec_p256,4.76
+parse minimal_ec_p256 from PEM,8.90
+parse dnie_rsa_2048,31.87
+parse dnie_rsa_2048 from PEM,41.96
+parse all_extensions_rsa_4096,82.75
+parse all_extensions_rsa_4096 from PEM,102.25
+read every extension,91.90
+three-phase requests for 1 KB,24
+three-phase requests for 100 KB,1187
+three-phase requests for 5120 KB,71201
+read a hostile 64 KB integer,779014
+parse minimal_ec_p256,4.69
+parse minimal_ec_p256 from PEM,8.70
+parse dnie_rsa_2048,31.71
+parse dnie_rsa_2048 from PEM,41.13
+parse all_extensions_rsa_4096,82.17
+parse all_extensions_rsa_4096 from PEM,100.22
+read every extension,90.91
+three-phase requests for 1 KB,24
+three-phase requests for 100 KB,1181
+three-phase requests for 5120 KB,71197
+read a hostile 64 KB integer,789315
+parse minimal_ec_p256,4.75
+parse minimal_ec_p256 from PEM,8.76
+parse dnie_rsa_2048,31.10
+parse dnie_rsa_2048 from PEM,41.33
+parse all_extensions_rsa_4096,82.50
+parse all_extensions_rsa_4096 from PEM,101.00
+read every extension,91.55
+three-phase requests for 1 KB,24
+three-phase requests for 100 KB,1197
+three-phase requests for 5120 KB,71099
+read a hostile 64 KB integer,783953
+parse minimal_ec_p256,4.66
+parse minimal_ec_p256 from PEM,8.69
+parse dnie_rsa_2048,31.34
+parse dnie_rsa_2048 from PEM,40.96
+parse all_extensions_rsa_4096,82.00
+parse all_extensions_rsa_4096 from PEM,100.22
+read every extension,90.27
+three-phase requests for 1 KB,24
+three-phase requests for 100 KB,1164
+three-phase requests for 5120 KB,71662
+read a hostile 64 KB integer,779345
+parse minimal_ec_p256,4.75
+parse minimal_ec_p256 from PEM,8.76
+parse dnie_rsa_2048,31.13
+parse dnie_rsa_2048 from PEM,41.08
+parse all_extensions_rsa_4096,83.00
+parse all_extensions_rsa_4096 from PEM,100.33
+read every extension,90.20
+three-phase requests for 1 KB,24
+three-phase requests for 100 KB,1181
+three-phase requests for 5120 KB,71942
+read a hostile 64 KB integer,783634
+parse minimal_ec_p256,4.77
+parse minimal_ec_p256 from PEM,8.90
+parse dnie_rsa_2048,31.19
+parse dnie_rsa_2048 from PEM,41.21
+parse all_extensions_rsa_4096,82.25
+parse all_extensions_rsa_4096 from PEM,100.78
+read every extension,91.20
+three-phase requests for 1 KB,24
+three-phase requests for 100 KB,1167
+three-phase requests for 5120 KB,71146
+read a hostile 64 KB integer,786024
+parse minimal_ec_p256,4.73
+parse minimal_ec_p256 from PEM,8.71
+parse dnie_rsa_2048,31.58
+parse dnie_rsa_2048 from PEM,42.13
+parse all_extensions_rsa_4096,87.64
+parse all_extensions_rsa_4096 from PEM,100.44
+read every extension,90.45
+three-phase requests for 1 KB,24
+three-phase requests for 100 KB,1220
+three-phase requests for 5120 KB,71342
+read a hostile 64 KB integer,783267
