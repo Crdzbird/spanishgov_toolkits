@@ -159,6 +159,7 @@ jobs:
 
   ios:
     runs-on: macos-latest
+    timeout-minutes: 60
 
     defaults:
       run:
