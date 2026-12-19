@@ -89,7 +89,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           # API 29 defaults to an x86 image, which Flutter reports as
-          # "unsupported" — it dropped 32-bit x86 Android support, so
+          # "unsupported": it dropped 32-bit x86 Android support, so
           # `flutter test` saw the emulator and refused it with "No devices
           # are connected". x86_64 on a current API level is supported.
           api-level: 34

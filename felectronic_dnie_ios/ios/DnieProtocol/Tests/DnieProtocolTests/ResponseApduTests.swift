@@ -19,7 +19,7 @@ final class ResponseApduTests: XCTestCase {
   }
 
   /// jmulticard returns null (and logs) for responses shorter than two bytes.
-  /// Here that is an Optional, and `data` yields empty rather than trapping —
+  /// Here that is an Optional, and `data` yields empty rather than trapping:
   /// the Java would compute a negative array size.
   func testShortResponseHasNoStatusWord() {
     XCTAssertNil(ResponseApdu(bytes: [0x90]).statusWord)
@@ -28,7 +28,7 @@ final class ResponseApduTests: XCTestCase {
     XCTAssertFalse(ResponseApdu(bytes: [0x90]).isOk)
   }
 
-  /// isOk is strictly 90 00 — warnings and "more data" are not success.
+  /// isOk is strictly 90 00: warnings and "more data" are not success.
   func testOnlyNineThousandIsOk() {
     XCTAssertFalse(ResponseApdu(bytes: [0x61, 0x1A]).isOk)
     XCTAssertFalse(ResponseApdu(bytes: [0x62, 0x83]).isOk)
@@ -40,7 +40,6 @@ final class ResponseApduTests: XCTestCase {
     let sw = ResponseApdu(bytes: [0x61, 0x1A]).statusWord
     XCTAssertEqual(sw?.hasMoreData, true)
     XCTAssertEqual(sw?.remainingBytes, 0x1A)
-    // 61 00 means 256 bytes pending, not zero.
     XCTAssertEqual(StatusWord(sw1: 0x61, sw2: 0x00).remainingBytes, 256)
   }
 

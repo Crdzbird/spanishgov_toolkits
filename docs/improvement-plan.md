@@ -34,6 +34,7 @@ correctness comes first.
 | 7 | iOS size | One copy of the runtime | Done, with phase 3 |
 | 8 | Web and desktop | Which packages can run there, and making them do it | Done |
 | 9 | Benchmark | Against the published versions and other libraries | Done |
+| 10 | Cleanup | One style everywhere, and no test file over 100 lines | Done |
 
 ### 1. DNIe correctness
 
@@ -170,6 +171,27 @@ The code and the results are in [benchmark](../benchmark/README.md). In short:
 It showed that `eid_icao` was still faster than the rewritten parser, so dates and
 object identifiers are now read without regular expressions or buffers, which
 took another third off.
+
+### 10. Cleanup
+
+Nothing here changes what a package does.
+
+- The 20 test files over 100 lines are now 66, named after what they test,
+  and their fakes are in `test/helpers`. The same 404 tests run.
+- Comments inside functions moved to the documentation of the function or test
+  they explain, or were dropped if they repeated the code.
+- Plain punctuation replaces dashes, arrows and emoji in code, comments and
+  documentation.
+
+Three kinds of file stay longer, because a tool needs each in one piece: the
+Pigeon definitions, generated code and the generated test certificates.
+
+## What is still open
+
+`felectronic_dnie_ios` does not support Swift Package Manager, and Flutter warns
+that it will become an error. The transpiled Java code cannot be built that way.
+The Swift port in `DnieProtocol` can, and has 159 passing tests, but it has never
+talked to a card, so replacing code that works with it needs one first.
 
 ## What only a card can prove
 

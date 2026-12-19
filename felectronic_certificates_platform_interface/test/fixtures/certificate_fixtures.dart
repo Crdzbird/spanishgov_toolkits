@@ -1,9 +1,9 @@
-// GENERATED FIXTURES — do not hand-edit.
+// GENERATED FIXTURES: do not hand-edit.
 //
 // Real X.509 certificates produced by `generate_fixtures.sh` (OpenSSL 3.x),
 // embedded as base64 DER. Using genuine certificates rather than synthetic
 // byte arrays means the derivation path is tested against encodings a real
-// CA emits — including a CN containing a comma, an absent keyUsage
+// CA emits, including a CN containing a comma, an absent keyUsage
 // extension, and a mixed UTCTime/GeneralizedTime validity window.
 //
 // Validity windows are pinned, never relative to "now", so these assertions

@@ -43,20 +43,20 @@ gen() {
        | tail -1 | sed 's/^ *//')"
 }
 
-# CN contains a comma — a DN-parsing stress case.
+# CN contains a comma: a DN-parsing stress case.
 gen signing   "/C=ES/CN=GARCIA GARCIA, JUAN - 12345678Z/serialNumber=IDCES-12345678Z" \
               "nonRepudiation"                   20260101000000Z 20280101000000Z
 gen auth      "/C=ES/CN=AUTENTICACION - GARCIA GARCIA, JUAN" \
               "digitalSignature"                 20260101000000Z 20280101000000Z
 gen enc       "/C=ES/CN=CIFRADO - GARCIA GARCIA, JUAN" \
               "keyEncipherment,dataEncipherment" 20260101000000Z 20280101000000Z
-# No keyUsage extension at all — must NOT be assumed signing-capable.
+# No keyUsage extension at all: must NOT be assumed signing-capable.
 gen nousage   "/C=ES/CN=SIN USO DEFINIDO" \
               ""                                 20260101000000Z 20280101000000Z
 gen expired   "/C=ES/CN=CADUCADO - GARCIA GARCIA, JUAN" \
               "nonRepudiation,digitalSignature"  20200101000000Z 20210101000000Z
 # notAfter >= 2050 must be encoded as GeneralizedTime while notBefore stays
-# UTCTime (RFC 5280 4.1.2.5) — a mixed-encoding certificate.
+# UTCTime (RFC 5280 4.1.2.5): a mixed-encoding certificate.
 gen farfuture "/C=ES/CN=GENERALIZED TIME - GARCIA" \
               "nonRepudiation"                   20260101000000Z 20600101000000Z
 

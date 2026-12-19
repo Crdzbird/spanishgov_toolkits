@@ -234,7 +234,8 @@ Contributions are welcome. Please open an issue first to discuss what you would 
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/my-feature`)
-3. Run `flutter analyze` and `flutter test` for affected packages
+3. Run `dart analyze .` and `flutter test` for affected packages. Keep Dart files
+   under 100 lines, and explain things in doc comments rather than inline ones
 4. Commit your changes
 5. Open a pull request
 

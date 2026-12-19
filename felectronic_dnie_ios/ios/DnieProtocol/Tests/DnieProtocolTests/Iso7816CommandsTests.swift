@@ -7,9 +7,9 @@ import XCTest
 final class Iso7816CommandsTests: XCTestCase {
 
   func testInstructionBytesMatchTheSignedJavaConstants() {
-    XCTAssertEqual(Iso7816.Ins.getChallenge, UInt8(bitPattern: -124))  // 0x84
-    XCTAssertEqual(Iso7816.Ins.getResponse, UInt8(bitPattern: -64))    // 0xC0
-    XCTAssertEqual(Iso7816.Ins.selectFile, UInt8(bitPattern: -92))     // 0xA4
+    XCTAssertEqual(Iso7816.Ins.getChallenge, UInt8(bitPattern: -124))
+    XCTAssertEqual(Iso7816.Ins.getResponse, UInt8(bitPattern: -64))
+    XCTAssertEqual(Iso7816.Ins.selectFile, UInt8(bitPattern: -92))
   }
 
   func testGetChallengeDefaultsToEightBytes() {

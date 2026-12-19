@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-/// Raw (textbook) RSA — modular exponentiation with no padding scheme.
+/// Raw (textbook) RSA: modular exponentiation with no padding scheme.
 ///
 /// CWA-14890 applies ISO 9796-2 itself, so the RSA layer beneath must not add
 /// or check padding of its own. That makes this interface unsafe for any
@@ -11,7 +11,7 @@ import Security
 public protocol RsaRawCipher {
   /// Modulus length in bytes; every operation produces exactly this many.
   var modulusLength: Int { get }
-  /// The modulus, big-endian — needed for the `min(sig, n - sig)` step.
+  /// The modulus, big-endian: needed for the `min(sig, n - sig)` step.
   var modulus: [UInt8] { get }
   /// Applies the private exponent.
   func privateOperation(_ input: [UInt8]) throws -> [UInt8]
@@ -26,11 +26,11 @@ public enum RsaError: Error, Equatable, Sendable {
 }
 
 // MARK: - Unsigned big-endian arithmetic
-//
-// The authentication exchange needs exactly two operations on numbers far
-// wider than UInt64: compare, and subtract. A full bignum type would be more
-// than the protocol asks for, so only those two are implemented.
 
+///
+/// The authentication exchange needs exactly two operations on numbers far
+/// wider than UInt64: compare, and subtract. A full bignum type would be more
+/// than the protocol asks for, so only those two are implemented.
 enum BigEndian {
 
   /// Compares two big-endian unsigned values of any lengths.
@@ -69,7 +69,7 @@ enum BigEndian {
   }
 
   /// Left-pads with zeros to exactly `width` bytes, or trims leading zeros
-  /// when the input is longer — the normalisation `BigInteger.toByteArray()`
+  /// when the input is longer: the normalisation `BigInteger.toByteArray()`
   /// forces on the Java side, where a sign byte may appear.
   static func normalize(_ bytes: [UInt8], to width: Int) -> [UInt8] {
     if bytes.count == width { return bytes }
@@ -83,7 +83,7 @@ enum BigEndian {
 /// `RsaRawCipher` backed by a `SecKey`.
 ///
 /// Both directions use `kSecKeyAlgorithmRSAEncryptionRaw`, which is modular
-/// exponentiation with no padding — the only mode that matches what the card
+/// exponentiation with no padding: the only mode that matches what the card
 /// protocol expects.
 public struct SecKeyRsaCipher: RsaRawCipher {
   public let modulusLength: Int
@@ -93,6 +93,8 @@ public struct SecKeyRsaCipher: RsaRawCipher {
 
   /// Wraps a key pair. `privateKey` may be omitted when only the public
   /// operation is needed, as it is for the card's key.
+  ///
+  /// PKCS#1 RSAPublicKey ::= SEQUENCE { modulus INTEGER, exponent INTEGER }
   public init(publicKey: SecKey, privateKey: SecKey? = nil) throws {
     self.publicKey = publicKey
     self.privateKey = privateKey
@@ -101,7 +103,6 @@ public struct SecKeyRsaCipher: RsaRawCipher {
     guard let data = SecKeyCopyExternalRepresentation(publicKey, nil) as Data? else {
       throw RsaError.operationFailed("could not export the public key")
     }
-    // PKCS#1 RSAPublicKey ::= SEQUENCE { modulus INTEGER, exponent INTEGER }
     guard let sequence = try? BerTlv.decode([UInt8](data)),
           let first = try? sequence.children().first
     else {
@@ -119,11 +120,11 @@ public struct SecKeyRsaCipher: RsaRawCipher {
     try transform(input, key: publicKey, encrypt: true)
   }
 
+  /// Raw RSA operates on exactly one modulus-wide block.
   private func transform(_ input: [UInt8], key: SecKey, encrypt: Bool) throws -> [UInt8] {
     guard input.count <= modulusLength else {
       throw RsaError.inputTooLong(count: input.count, modulusLength: modulusLength)
     }
-    // Raw RSA operates on exactly one modulus-wide block.
     let block = Data(BigEndian.normalize(input, to: modulusLength))
 
     var error: Unmanaged<CFError>?

@@ -6,7 +6,7 @@ import XCTest
 /// `es.gob.jmulticard.asn1.Tlv` decodes lengths the same way; this decoder
 /// additionally handles multi-byte tags (needed for CVC from Stage 3) and
 /// rejects the indefinite form, which is illegal in the DER that cards use.
-/// See the note on `BerTlv` — including the correction of an earlier, wrong
+/// See the note on `BerTlv`, including the correction of an earlier, wrong
 /// claim that jmulticard's length handling was non-standard.
 final class BerTlvTests: XCTestCase {
 
@@ -25,7 +25,6 @@ final class BerTlvTests: XCTestCase {
   }
 
   func testLongFormLength() throws {
-    // 0x81 => one length byte follows.
     var bytes: [UInt8] = [0x04, 0x81, 0x80]
     bytes.append(contentsOf: [UInt8](repeating: 0xAA, count: 0x80))
     let tlv = try BerTlv.decode(bytes)
@@ -47,11 +46,10 @@ final class BerTlvTests: XCTestCase {
     XCTAssertEqual(tlv.tag, [0x7F, 0x49])
     XCTAssertEqual(tlv.tagValue, 0x7F49)
     XCTAssertEqual(tlv.value, [0xAA, 0xBB])
-    XCTAssertTrue(tlv.isConstructed)  // 0x7F has 0x20 set
+    XCTAssertTrue(tlv.isConstructed)
   }
 
   func testConstructedChildren() throws {
-    // 6F 06 [ 80 01 AA, 81 01 BB ]
     let tlv = try BerTlv.decode([0x6F, 0x06, 0x80, 0x01, 0xAA, 0x81, 0x01, 0xBB])
     XCTAssertTrue(tlv.isConstructed)
     let kids = try tlv.children()
@@ -85,8 +83,6 @@ final class BerTlvTests: XCTestCase {
     }
   }
 
-  // --- Malformed input is rejected rather than trapping.
-
   func testTruncatedValue() {
     XCTAssertThrowsError(try BerTlv.decode([0x80, 0x05, 0x01])) { error in
       XCTAssertEqual(error as? BerTlvError, .truncated(atOffset: 2))
@@ -102,7 +98,6 @@ final class BerTlvTests: XCTestCase {
   }
 
   func testIndefiniteLengthRejected() {
-    // 0x80 as a length byte is the indefinite form, invalid in DER.
     XCTAssertThrowsError(try BerTlv.decode([0x30, 0x80, 0x00, 0x00])) { error in
       XCTAssertEqual(
         error as? BerTlvError,

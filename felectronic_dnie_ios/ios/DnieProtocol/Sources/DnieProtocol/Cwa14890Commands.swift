@@ -14,41 +14,41 @@ import Foundation
 ///    in the chain, so the card learns the terminal's public key.
 /// 2. `MSE SET` naming the card's public key and the terminal's private key
 ///    reference.
-/// 3. `INTERNAL AUTHENTICATE` — the card returns its signed block.
-/// 4. `GET CHALLENGE` — the card's random.
-/// 5. `EXTERNAL AUTHENTICATE` — the terminal's signed block.
+/// 3. `INTERNAL AUTHENTICATE`: the card returns its signed block.
+/// 4. `GET CHALLENGE`: the card's random.
+/// 5. `EXTERNAL AUTHENTICATE`: the terminal's signed block.
 ///
 /// ## Verification status
 ///
 /// Byte layouts are transcribed from the transpiled Java and covered by tests.
 /// The **sequence** above is read from `Cwa14890OneV1Connection.open` and has
-/// not been exercised against a card — nothing here has. Ordering bugs are
+/// not been exercised against a card: nothing here has. Ordering bugs are
 /// exactly the kind this module cannot catch on its own.
 public enum Cwa14890Commands {
 
-  /// `0x22` — MANAGE SECURITY ENVIRONMENT.
+  /// `0x22`: MANAGE SECURITY ENVIRONMENT.
   public static let insManageSecurityEnvironment: UInt8 = 0x22
-  /// `0x88` — INTERNAL AUTHENTICATE.
+  /// `0x88`: INTERNAL AUTHENTICATE.
   public static let insInternalAuthenticate: UInt8 = 0x88
-  /// `0x82` — EXTERNAL AUTHENTICATE.
+  /// `0x82`: EXTERNAL AUTHENTICATE.
   public static let insExternalAuthenticate: UInt8 = 0x82
-  /// `0x2A` — PERFORM SECURITY OPERATION.
+  /// `0x2A`: PERFORM SECURITY OPERATION.
   public static let insPerformSecurityOperation: UInt8 = 0x2A
 
-  /// `0xC1` — P1 for MSE SET when setting up authentication.
+  /// `0xC1`: P1 for MSE SET when setting up authentication.
   public static let setForAuthentication: UInt8 = 0xC1
-  /// `0x41` — P1 for MSE SET when setting up a computation.
+  /// `0x41`: P1 for MSE SET when setting up a computation.
   public static let setForComputation: UInt8 = 0x41
-  /// `0xA4` — P2 selecting the Authentication Template.
+  /// `0xA4`: P2 selecting the Authentication Template.
   public static let authenticationTemplate: UInt8 = 0xA4
-  /// `0xB6` — P2 selecting the Digital Signature Template.
+  /// `0xB6`: P2 selecting the Digital Signature Template.
   public static let digitalSignatureTemplate: UInt8 = 0xB6
 
-  /// `0x83` — tags a public key reference inside a control template.
+  /// `0x83`: tags a public key reference inside a control template.
   public static let publicKeyReferenceTag: UInt8 = 0x83
-  /// `0x84` — tags a private key reference.
+  /// `0x84`: tags a private key reference.
   public static let privateKeyReferenceTag: UInt8 = 0x84
-  /// `0x80` — tags an algorithm reference.
+  /// `0x80`: tags an algorithm reference.
   public static let algorithmReferenceTag: UInt8 = 0x80
 
   /// Width the public key file identifier is padded to inside the template.
@@ -66,7 +66,7 @@ public enum Cwa14890Commands {
   /// ```
   ///
   /// The public key reference is left-padded with zeros to twelve bytes. Note
-  /// the Java does not guard against an identifier longer than that — it would
+  /// the Java does not guard against an identifier longer than that: it would
   /// throw from `arraycopy`. This rejects it explicitly instead, since the
   /// resulting template would be malformed either way.
   public static func setAuthenticationKey(
@@ -102,7 +102,7 @@ public enum Cwa14890Commands {
     )
   }
 
-  /// MSE SET for a signature computation — the DST rather than the AT.
+  /// MSE SET for a signature computation: the DST rather than the AT.
   public static func setComputation(cla: UInt8 = 0x00, data: [UInt8]) -> CommandApdu {
     CommandApdu(
       cla: cla, ins: insManageSecurityEnvironment,
@@ -112,7 +112,7 @@ public enum Cwa14890Commands {
 
   // MARK: - The handshake
 
-  /// INTERNAL AUTHENTICATE — asks the card to sign.
+  /// INTERNAL AUTHENTICATE: asks the card to sign.
   ///
   /// The data field is the terminal's random followed by its private key
   /// reference, concatenated with no tags between them
@@ -127,7 +127,7 @@ public enum Cwa14890Commands {
     )
   }
 
-  /// EXTERNAL AUTHENTICATE — presents the terminal's signed block.
+  /// EXTERNAL AUTHENTICATE: presents the terminal's signed block.
   ///
   /// Success is a bare `90 00`; the card returns no data.
   public static func externalAuthenticate(
@@ -139,12 +139,12 @@ public enum Cwa14890Commands {
     )
   }
 
-  /// `0x00` — P1: the card returns no data.
+  /// `0x00`: P1: the card returns no data.
   public static let dataFieldResponseEmpty: UInt8 = 0x00
-  /// `0xAE` — P2: the data field holds a certificate to verify.
+  /// `0xAE`: P2: the data field holds a certificate to verify.
   public static let dataFieldCommandVerifyCertificate: UInt8 = 0xAE
 
-  /// PSO VERIFY CERTIFICATE — hands the card one card-verifiable certificate.
+  /// PSO VERIFY CERTIFICATE: hands the card one card-verifiable certificate.
   ///
   /// Sent once per certificate in the chain, before the key pair is selected.
   public static func verifyCertificate(

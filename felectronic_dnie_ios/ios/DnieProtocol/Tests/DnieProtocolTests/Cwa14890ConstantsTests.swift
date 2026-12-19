@@ -11,8 +11,8 @@ import XCTest
 /// The strongest check is functional. `terminalModulus` and
 /// `terminalPrivateExponent` are only a usable RSA key if
 /// `m^d^e mod n == m` for every `m`; a single wrong bit in either breaks it.
-/// That property is what recovered the public exponent in the first place —
-/// it is not stored beside the key — and what proves the extraction is sound.
+/// That property is what recovered the public exponent in the first place
+/// (it is not stored beside the key) and what proves the extraction is sound.
 ///
 /// What none of this proves is that these are the credentials a *card* will
 /// accept. They match the transpiled sources the working Android build runs,
@@ -37,14 +37,14 @@ final class Cwa14890ConstantsTests: XCTestCase {
   /// pair, and raw encryption with it is exactly modular exponentiation. So
   /// the private exponent is handed to `SecKeyCreateWithData` as though it
   /// were a public one. That is meaningless as cryptography and perfectly
-  /// correct as arithmetic, which is all this test needs — and it keeps the
+  /// correct as arithmetic, which is all this test needs, and it keeps the
   /// check independent of the module's own RSA code.
   private func modPow(
     _ base: [UInt8], _ exponent: [UInt8], _ modulus: [UInt8]
   ) throws -> [UInt8] {
+    /// DER INTEGER: strip leading zeros, then re-add one if the high bit is
+    /// set, so the value stays positive.
     func integer(_ bytes: [UInt8]) -> [UInt8] {
-      // DER INTEGER: strip leading zeros, then re-add one if the high bit is
-      // set, so the value stays positive.
       var value = Array(bytes.drop { $0 == 0 })
       if value.isEmpty { value = [0x00] }
       if value[0] & 0x80 != 0 { value.insert(0x00, at: 0) }
@@ -81,7 +81,6 @@ final class Cwa14890ConstantsTests: XCTestCase {
       let signed = try modPow(probe, constants.terminalPrivateExponent, constants.terminalModulus)
       let recovered = try modPow(signed, constants.terminalPublicExponent, constants.terminalModulus)
 
-      // Strip the left-padding modPow returns at modulus width.
       let trimmed = Array(recovered.drop { $0 == 0 })
       XCTAssertEqual(
         trimmed, probe,
@@ -90,7 +89,7 @@ final class Cwa14890ConstantsTests: XCTestCase {
     }
   }
 
-  /// Signing must actually transform the input — a degenerate exponent would
+  /// Signing must actually transform the input: a degenerate exponent would
   /// round-trip trivially.
   func testSigningIsNotTheIdentity() throws {
     let probe: [UInt8] = [0xDE, 0xAD, 0xBE, 0xEF, 0x12, 0x34, 0x56, 0x78]
@@ -150,14 +149,15 @@ final class Cwa14890ConstantsTests: XCTestCase {
 
   /// The channels are distinct. If two of these ever collided, one channel
   /// would be authenticating with another's credentials.
+  ///
+  /// dnie and the 3.0 user channel share a key by design; the sets listed
+  /// here are the four distinct ones, so all pairs must differ.
   func testChannelsCarryDistinctCredentials() {
     let moduli = allSets.map(\.constants.terminalModulus)
     let references = allSets.map(\.constants.terminalCertificateReference)
 
     for i in moduli.indices {
       for j in moduli.indices where j > i {
-        // dnie and the 3.0 user channel share a key by design; the sets listed
-        // here are the four distinct ones, so all pairs must differ.
         XCTAssertNotEqual(
           moduli[i], moduli[j],
           "\(allSets[i].name) and \(allSets[j].name) share a modulus")
@@ -168,7 +168,7 @@ final class Cwa14890ConstantsTests: XCTestCase {
     }
   }
 
-  /// A private exponent must not be the public one — a paste error that would
+  /// A private exponent must not be the public one: a paste error that would
   /// otherwise be invisible.
   func testPrivateExponentIsNotThePublicOne() {
     for (name, constants) in allSets {

@@ -128,8 +128,8 @@ several payloads has all of them signed. And the network and key are the
 caller's, so this package holds neither.
 
 The certificate chain matches: Android sends every certificate
-comma-separated, and so does this. `certificateBase64` takes that form —
-`TriphaseRequests.certificateChain` builds it — and the separator survives
+comma-separated, and so does this. `certificateBase64` takes that form
+(`TriphaseRequests.certificateChain` builds it) and the separator survives
 the URL-safe rewrite because it is not part of any base64 value. Callers
 that can only supply a leaf still work, but a service that does not already
 hold the issuer needs the intermediates to validate.
@@ -139,5 +139,5 @@ hold the issuer needs the intermediates to validate.
 Covered end to end by tests against a fake service. **No request from this
 package has reached the real service.** The diff above is the strongest
 evidence available short of a live call, and it is what found the defects
-this package shipped with — the tests did not, because the fake was written
+this package shipped with: the tests did not, because the fake was written
 from the same misreading as the client.

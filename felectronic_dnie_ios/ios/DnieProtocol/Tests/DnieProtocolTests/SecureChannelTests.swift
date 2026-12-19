@@ -10,7 +10,7 @@ import XCTest
 /// functions compute what the protocol specifies.
 ///
 /// **What they do not prove.** Nothing here talks to a card. The values fed in
-/// — the shared seed, the two challenges — come from the authentication
+/// (the shared seed, the two challenges) come from the authentication
 /// exchange, which is not implemented and cannot be exercised without a
 /// physical DNIe and a reader. Correct functions over untested inputs are
 /// still an untested channel.
@@ -70,7 +70,7 @@ final class SecureChannelTests: XCTestCase {
 
   // MARK: - Send sequence counter seeding
 
-  /// `SSC = randomIcc[4..8] ‖ randomIfd[4..8]` — the card's half leads.
+  /// `SSC = randomIcc[4..8] || randomIfd[4..8]`: the card's half leads.
   func testCounterTakesTheCardsHalfFirst() throws {
     let ifd: [UInt8] = [0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17]
     let icc: [UInt8] = [0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27]
@@ -79,7 +79,7 @@ final class SecureChannelTests: XCTestCase {
     XCTAssertEqual(ssc.bytes, [0x24, 0x25, 0x26, 0x27, 0x14, 0x15, 0x16, 0x17])
   }
 
-  /// Swapping the challenges must change the counter — a guard against the
+  /// Swapping the challenges must change the counter: a guard against the
   /// two arguments being transposed at a call site, which no type check would
   /// catch and which would break every MAC.
   func testSwappingChallengesYieldsADifferentCounter() throws {
@@ -149,13 +149,13 @@ final class SecureChannelTests: XCTestCase {
     XCTAssertEqual(ssc.bytes.last, 7)
   }
 
-  /// Each exchange advances the counter twice — once for the command, once for
+  /// Each exchange advances the counter twice: once for the command, once for
   /// the response. Ten exchanges therefore land on twenty, not ten.
   func testTwoAdvancesPerExchange() {
     var ssc = SendSequenceCounter(bytes: [0, 0, 0, 0, 0, 0, 0, 0])!
     for _ in 0..<10 {
-      ssc.increment()  // before protecting the command
-      ssc.increment()  // before decrypting the response
+      ssc.increment()
+      ssc.increment()
     }
     XCTAssertEqual(ssc.bytes, [0, 0, 0, 0, 0, 0, 0, 20])
   }
@@ -218,7 +218,6 @@ final class SecureChannelTests: XCTestCase {
   func testSuccessAndUnrelatedErrorsAreAccepted() {
     XCTAssertEqual(StatusWord(sw1: 0x90, sw2: 0x00).secureMessagingOutcome, .accept)
     XCTAssertEqual(StatusWord(sw1: 0x69, sw2: 0x82).secureMessagingOutcome, .accept)
-    // 66 xx other than 88 is not the checksum failure.
     XCTAssertEqual(StatusWord(sw1: 0x66, sw2: 0x00).secureMessagingOutcome, .accept)
   }
 }

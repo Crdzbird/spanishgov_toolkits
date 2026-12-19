@@ -43,7 +43,7 @@ public enum Des {
 /// CBC from a fixed all-zero IV. That is what the card expects and what the
 /// working Android build sends.
 ///
-/// A fixed IV is normally a real weakness — identical plaintexts encrypt
+/// A fixed IV is normally a real weakness: identical plaintexts encrypt
 /// identically. Here each APDU's plaintext is prefixed by material that varies
 /// per exchange and the session keys are fresh per channel, so the practical
 /// exposure is limited; but the property is worth stating rather than leaving
@@ -52,7 +52,7 @@ public enum Des {
 public enum TripleDes {
   public static let blockSize = 8
 
-  /// Expands a 16-byte two-key value to the 24-byte `K1‖K2‖K1` form.
+  /// Expands a 16-byte two-key value to the 24-byte `K1||K2||K1` form.
   ///
   /// The session keys from `Cwa14890KeyDerivation` are 16 bytes. Two-key
   /// Triple DES is defined as `E_K1(D_K2(E_K1(x)))`, which is the three-key
@@ -74,16 +74,16 @@ public enum TripleDes {
     try process(data, key: key, operation: CCOperation(kCCDecrypt))
   }
 
+  /// A nil IV means all zeros to CommonCrypto, matching BouncyCastle's
+  /// behaviour with a bare KeyParameter. No padding: the caller has already
+  /// applied ISO 7816-4 padding, and letting CommonCrypto add PKCS#7 on top
+  /// would corrupt the message.
   private static func process(
     _ data: [UInt8], key: [UInt8], operation: CCOperation
   ) throws -> [UInt8] {
     guard data.count % blockSize == 0 else {
       throw DesError.notBlockAligned(count: data.count)
     }
-    // A nil IV means all zeros to CommonCrypto, matching BouncyCastle's
-    // behaviour with a bare KeyParameter. No padding: the caller has already
-    // applied ISO 7816-4 padding, and letting CommonCrypto add PKCS#7 on top
-    // would corrupt the message.
     return try crypt(
       data, key: try expandKey(key), algorithm: CCAlgorithm(kCCAlgorithm3DES),
       operation: operation, options: 0
@@ -107,7 +107,7 @@ private func crypt(
         CCCrypt(
           operation, algorithm, options,
           keyBytes.baseAddress, key.count,
-          nil,  // zero IV
+          nil,
           dataBytes.baseAddress, data.count,
           outputBytes.baseAddress, outputBytes.count,
           &moved

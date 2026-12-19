@@ -1,5 +1,5 @@
 /// {@template clave_network_exception}
-/// Thrown when a Cl@ve request could not be completed at all — the host was
+/// Thrown when a Cl@ve request could not be completed at all: the host was
 /// unreachable, the connection failed, or the request timed out.
 ///
 /// Distinct from `ClaveApiException`, which means the server answered and

@@ -15,18 +15,18 @@ public struct StatusWord: Equatable, Hashable, Sendable {
 
   /// `true` only for `90 00`.
   ///
-  /// jmulticard's `isOk` is exactly this equality test — it does not treat
+  /// jmulticard's `isOk` is exactly this equality test: it does not treat
   /// `61 xx` (more data available) or `62/63 xx` (warnings) as success, and
   /// callers handle those explicitly. Kept identical so behaviour matches.
   public var isOk: Bool { sw1 == 0x90 && sw2 == 0x00 }
 
-  /// `61 xx` — the card has `xx` more bytes; issue GET RESPONSE.
+  /// `61 xx`: the card has `xx` more bytes; issue GET RESPONSE.
   public var hasMoreData: Bool { sw1 == 0x61 }
 
   /// For `61 xx`, the number of bytes still available (`0` meaning 256).
   public var remainingBytes: Int? { sw1 == 0x61 ? (sw2 == 0 ? 256 : Int(sw2)) : nil }
 
-  /// `6C xx` — wrong Le; retry with `xx` as Le.
+  /// `6C xx`: wrong Le; retry with `xx` as Le.
   public var wrongLe: Int? { sw1 == 0x6C ? (sw2 == 0 ? 256 : Int(sw2)) : nil }
 }
 
