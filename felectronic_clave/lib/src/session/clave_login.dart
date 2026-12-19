@@ -42,6 +42,11 @@ final class ClaveLogin {
       throw const ClaveAuthCancelledError();
     } on PlatformException catch (e) {
       throw e.toClaveError();
+    } on MissingPluginException {
+      throw const ClaveUnknownError(
+        'Login is available on Android, iOS and macOS only. Elsewhere, give '
+        'ClaveRepository a FlutterAppAuth of your own.',
+      );
     }
   }
 

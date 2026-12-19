@@ -6,6 +6,8 @@
   number. Custom platforms that do not implement it throw `UnimplementedError`.
 - Exports `MethodChannelFelectronicCertificates`, so that platform
   implementations can extend it, as Android and iOS now do.
+- Adds `UnsupportedFelectronicCertificates`, the platform of the web and desktop,
+  where every operation throws a `CertificateError` that says so.
 - The bindings are regenerated with Pigeon 31.1. Nothing else changes on the
   wire.
 

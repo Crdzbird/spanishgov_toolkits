@@ -13,12 +13,9 @@ import 'package:flutter/foundation.dart';
 /// So on iOS a certificate has to be imported into the app itself, which
 /// [AppleCertificates.importAndSelect] does in one call.
 abstract final class AppleCertificates {
-  /// Whether the current platform is one this class applies to: iOS or
-  /// macOS, and never the web.
+  /// Whether this is iOS, the one Apple platform with an implementation.
   static bool get isSupported =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.macOS);
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
   /// Imports the PKCS#12 file [pkcs12] and makes it the default.
   ///
@@ -35,7 +32,7 @@ abstract final class AppleCertificates {
   }) async {
     if (!isSupported) {
       throw UnsupportedError(
-        'AppleCertificates.importAndSelect is iOS and macOS only. On Android '
+        'AppleCertificates.importAndSelect is iOS only. On Android '
         'use importCertificate and selectDefaultCertificate, which can also '
         'reach credentials the system holds.',
       );

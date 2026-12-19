@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:felectronic_certificates_platform_interface/src/default_platform.dart';
 import 'package:felectronic_certificates_platform_interface/src/errors/certificate_error.dart';
-import 'package:felectronic_certificates_platform_interface/src/method_channel_felectronic_certificates.dart';
 import 'package:felectronic_certificates_platform_interface/src/models/cert_sign_algorithm.dart';
 import 'package:felectronic_certificates_platform_interface/src/models/device_certificate.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -14,6 +14,7 @@ export 'src/method_channel_felectronic_certificates.dart';
 export 'src/models/cert_key_usage.dart';
 export 'src/models/cert_sign_algorithm.dart';
 export 'src/models/device_certificate.dart';
+export 'src/unsupported_felectronic_certificates.dart';
 export 'src/utils/certificate_extensions.dart';
 export 'src/utils/certificate_serial.dart';
 
@@ -30,9 +31,9 @@ abstract class FelectronicCertificatesPlatform extends PlatformInterface {
   static final Object _token = Object();
 
   static FelectronicCertificatesPlatform _instance =
-      MethodChannelFelectronicCertificates();
+      defaultCertificatesPlatform();
 
-  /// The instance in use, [MethodChannelFelectronicCertificates] by default.
+  /// The instance in use.
   static FelectronicCertificatesPlatform get instance => _instance;
 
   /// Set by each platform implementation when it registers itself.

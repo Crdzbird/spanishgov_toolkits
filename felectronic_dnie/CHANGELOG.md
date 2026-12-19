@@ -27,6 +27,8 @@ See "Migrating from 2.x" in the README.
 
 ### Changed
 
+- On the web and desktop, `checkNfcAvailability` reports no NFC, and every other
+  operation throws `DnieUnsupportedError`.
 - `readFullIdentity` reads the card once instead of twice.
 
 ### Fixed

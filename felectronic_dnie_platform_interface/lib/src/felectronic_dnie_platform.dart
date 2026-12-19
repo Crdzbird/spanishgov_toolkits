@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:felectronic_dnie_platform_interface/felectronic_dnie_platform_interface.dart';
+import 'package:felectronic_dnie_platform_interface/src/default_platform.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 /// {@template felectronic_dnie_platform}
@@ -14,9 +15,9 @@ abstract class FelectronicDniePlatform extends PlatformInterface {
 
   static final Object _token = Object();
 
-  static FelectronicDniePlatform _instance = MethodChannelFelectronicDnie();
+  static FelectronicDniePlatform _instance = defaultDniePlatform();
 
-  /// The instance in use, [MethodChannelFelectronicDnie] by default.
+  /// The instance in use.
   static FelectronicDniePlatform get instance => _instance;
 
   /// Set by each platform implementation when it registers itself.
