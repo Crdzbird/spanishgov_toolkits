@@ -8,7 +8,7 @@ import PackageDescription
 /// and tests on macOS in seconds without a simulator, a device, or a card.
 ///
 /// The behaviour is ported from the transpiled Java in
-/// `felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc/`, and
+/// `felectronic_dnie_ios/Sources/felectronic_dnie_jmulticard/jmulticard-objc/`, and
 /// the tests assert the exact byte layouts that implementation produces:
 /// the Android build of that same library is known to work against real
 /// cards, so matching it byte-for-byte is the correctness criterion.

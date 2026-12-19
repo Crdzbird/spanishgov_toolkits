@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packages ios/Frameworks/JRE.xcframework as the GitHub release asset that the
-# podspec downloads, and prints the SHA-256 the podspec must pin.
+# podspec and Package.swift download, and prints the SHA-256 both must pin.
 #
 #     Tools/package_jre.sh [output directory]
 #
