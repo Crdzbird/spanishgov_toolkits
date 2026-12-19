@@ -58,11 +58,11 @@ Core NFC needs three things in the app, or no session will start:
    </array>
    ```
 
-The first `pod install` downloads the j2objc runtime the iOS implementation
-links against (about 70 MB, checked against a pinned SHA-256); see
-[felectronic_dnie_ios](https://pub.dev/packages/felectronic_dnie_ios). Apps that
-use Swift Package Manager need no changes: Flutter builds this plugin through
-CocoaPods.
+Swift Package Manager and CocoaPods both work, with nothing to configure. The
+first build downloads the j2objc runtime the iOS implementation links against
+(about 70 MB, checked against a pinned SHA-256); see
+[felectronic_dnie_ios](https://pub.dev/packages/felectronic_dnie_ios). If this
+was the last plugin that needed CocoaPods, Flutter says how to remove it.
 
 ## Usage
 

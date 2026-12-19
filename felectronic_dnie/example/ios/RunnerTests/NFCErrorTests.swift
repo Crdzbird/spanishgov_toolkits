@@ -1,4 +1,5 @@
 import CoreNFC
+import felectronic_dnie_jmulticard
 import XCTest
 @testable import felectronic_dnie_ios
 
@@ -10,13 +11,13 @@ final class NFCErrorTests: XCTestCase {
     }
 
     func testAWrongPinKeepsTheAttemptsLeft() {
-        let error = thrown(EsGobJmulticardCardBadPinException(int: 2))
+        let error = thrown(javaException("EsGobJmulticardCardBadPinException", 2))
         XCTAssertEqual(error, .badPin(retries: 2))
         XCTAssertEqual(error.dartMessage, "DNIe wrong PIN. Retries remaining: 2")
     }
 
     func testALockedPinIsNotAnUnknownError() {
-        XCTAssertEqual(thrown(EsGobJmulticardCardAuthenticationModeLockedException()), .pinLocked)
+        XCTAssertEqual(thrown(javaException("EsGobJmulticardCardAuthenticationModeLockedException")), .pinLocked)
     }
 
     func testAnExceptionWithNoMeaningIsALostConnection() {

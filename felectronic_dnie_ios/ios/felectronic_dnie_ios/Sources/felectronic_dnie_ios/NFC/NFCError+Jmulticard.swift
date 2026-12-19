@@ -1,4 +1,7 @@
 import Foundation
+#if SWIFT_PACKAGE
+    import felectronic_dnie_jmulticard
+#endif
 
 extension NFCError {
     /// What jmulticard threw, as `DNIeExceptionCatcher` reports it.

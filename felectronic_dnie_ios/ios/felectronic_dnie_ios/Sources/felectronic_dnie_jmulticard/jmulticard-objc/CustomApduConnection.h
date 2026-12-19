@@ -6,6 +6,7 @@
 //
 
 #include "J2ObjC_header.h"
+#include "JmulticardDnie.h"
 
 #pragma push_macro("INCLUDE_ALL_CustomApduConnection")
 #ifdef RESTRICT_CustomApduConnection
@@ -35,16 +36,12 @@
 @protocol EsGobJmulticardConnectionApduConnection;
 @protocol EsGobJmulticardConnectionCardConnectionListener;
 
-/// Sends a command to the card and blocks for its answer, status word
-/// included. Answers `nil` if the card is gone.
-typedef NSData *_Nullable (^DNIeTransceiver)(NSData *_Nonnull command);
-
 /// The connection jmulticard talks to the card through.
 @interface CustomApduConnection : EsGobJmulticardConnectionAbstractApduConnectionIso7816
 
 #pragma mark Public
 
-- (instancetype __nonnull)initWithTransceiver:(DNIeTransceiver _Nonnull)transceiver;
+- (instancetype __nonnull)initWithTransceiver:(JmulticardTransceiver _Nonnull)transceiver;
 
 - (void)addCardConnectionListenerWithEsGobJmulticardConnectionCardConnectionListener:(id<EsGobJmulticardConnectionCardConnectionListener>)ccl;
 

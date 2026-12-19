@@ -1,3 +1,7 @@
+#if SWIFT_PACKAGE
+    import felectronic_dnie_jmulticard
+#endif
+
 /// What opens a DNIe, and which of its two certificates to use.
 struct CardCredentials {
     let can: String
@@ -8,7 +12,7 @@ struct CardCredentials {
         self.can = can
         self.pin = pin
         certificateAlias = certificateType == "AUTH"
-            ? EsGobJmulticardCardDnieDnie.CERT_ALIAS_AUTH
-            : EsGobJmulticardCardDnieDnie.CERT_ALIAS_SIGN
+            ? JmulticardDnie.authenticationAlias
+            : JmulticardDnie.signatureAlias
     }
 }

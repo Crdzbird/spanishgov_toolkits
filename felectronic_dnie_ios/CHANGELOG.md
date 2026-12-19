@@ -14,6 +14,11 @@
 - `verifyPin` presents the PIN to the card. It used to read the certificate,
   which needs only the CAN, and accept any PIN.
 
+### Added
+
+- Supports Swift Package Manager, so Flutter no longer warns that the plugin
+  will stop building. CocoaPods still works.
+
 ### Changed
 
 - The plugin adds 48.4 MB to a release app instead of 89 MB. The Java runtime

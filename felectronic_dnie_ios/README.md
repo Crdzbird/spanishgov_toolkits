@@ -18,28 +18,43 @@ with RSA, and the certificate as standard Base64 DER, the same as Android.
 
 ## The j2objc runtime
 
-The pod links against the j2objc runtime, `JRE.xcframework`. At about 270 MB
+The plugin links against the j2objc runtime, `JRE.xcframework`. At about 270 MB
 it is far too large for pub.dev, so it is published as an asset of the GitHub
 release
-[`j2objc-jre-3.0.0`](https://github.com/Crdzbird/spanishgov_toolkits/releases/tag/j2objc-jre-3.0.0)
-and the podspec downloads it the first time `pod install` reads it, into
-`ios/Frameworks/`. Later installs reuse it.
+[`j2objc-jre-3.0.0`](https://github.com/Crdzbird/spanishgov_toolkits/releases/tag/j2objc-jre-3.0.0),
+a 70 MB download. The first build fetches it, so it needs network access, and
+later ones reuse it:
 
-The archive is checked against a SHA-256 pinned in the podspec before anything
-is extracted, and a mismatch stops `pod install` rather than linking an
-unverified binary into your app. The first `pod install` therefore needs
-network access; to use a mirror, set `FELECTRONIC_JRE_URL` to a copy of the
-same archive.
+* **Swift Package Manager** fetches it as a binary target of `Package.swift`, and
+  keeps it in its own cache.
+* **CocoaPods** fetches it when `pod install` first reads the podspec, into
+  `ios/Frameworks/`. To use a mirror, set `FELECTRONIC_JRE_URL` to a copy of the
+  same archive.
 
-j2objc is Apache 2.0; its license is extracted next to the framework as
-`J2OBJC_LICENSE`.
+Both check the archive against a pinned SHA-256 before using it, and a mismatch
+stops the build rather than linking an unverified binary into your app.
+
+j2objc is Apache 2.0; its license is in the archive as `J2OBJC_LICENSE`.
 
 ### Publishing a new runtime (maintainers)
 
 1. `Tools/build_jre_emul.sh` builds `ios/Frameworks/JRE.xcframework`.
 2. `Tools/package_jre.sh` zips it with the license and prints its SHA-256.
 3. Upload the zip to a release tagged `j2objc-jre-<version>`, then update
-   `jre_version` and `jre_sha256` in the podspec.
+   `jre_version` and `jre_sha256` in the podspec, and the `JRE` binary target in
+   `Package.swift`.
+
+### How the code is organized
+
+| Directory under `ios/felectronic_dnie_ios/Sources/` | What it is |
+|---|---|
+| `felectronic_dnie_ios` | The plugin, in Swift |
+| `felectronic_dnie_jmulticard` | jmulticard, transpiled to Objective-C |
+
+Swift sees jmulticard through two headers, `JmulticardDnie.h` and
+`DNIeExceptionCatcher.h`, which use Foundation types only. The generated headers
+stay private. Swift Package Manager builds a target from each directory, and
+CocoaPods builds both into one framework.
 
 ### Why it is needed
 
@@ -48,7 +63,7 @@ Objective-C with [j2objc](https://github.com/google/j2objc). The 1,305
 transpiled sources under `jmulticard-objc/` reference a runtime that j2objc
 does **not** generate: `IOSClass_*`, `IOSArray_*`, and an emulated JRE
 (`JavaMathBigInteger`, `JavaUtilHashtable`, `JavaSecuritySecureRandom`, and
-about 195 more types). Without it the pod compiles and then fails to link with
+about 195 more types). Without it the plugin compiles and then fails to link with
 roughly 460 undefined symbols.
 
 Google no longer publishes prebuilt distributions: the only GitHub release is
@@ -87,7 +102,7 @@ Each of these cost real time to find, and each is a comment in the script:
 
 ### If a slice name changes
 
-The podspec hardcodes the slice paths for `-force_load` in four places. The
+The podspec hardcodes the slice paths for `-force_load`. The
 simulator slice is named after the architectures it holds
 (`ios-arm64_x86_64-simulator` when fat). The script prints the slices it
 produced.

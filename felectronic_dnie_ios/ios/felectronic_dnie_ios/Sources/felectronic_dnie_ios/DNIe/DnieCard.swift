@@ -1,5 +1,8 @@
 import CoreNFC
 import Flutter
+#if SWIFT_PACKAGE
+    import felectronic_dnie_jmulticard
+#endif
 
 /// The operations on a DNIe already held to the phone. All of them block.
 final class DnieCard {
@@ -14,15 +17,11 @@ final class DnieCard {
     func sign(_ data: Data, _ credentials: CardCredentials) throws -> DnieSignedDataMessage {
         try open(credentials) { dnie in
             guard let certificate = Self.certificate(of: dnie, credentials),
-                  let key = DNIeSwiftBridge.privateKey(
-                      fromDnie: dnie,
-                      alias: credentials.certificateAlias
-                  ),
                   let signature = dnie.sign(
-                      with: IOSByteArray(nsData: data),
-                      with: "SHA512withRSA",
-                      with: key
-                  )?.toNSData()
+                      data,
+                      algorithm: "SHA512withRSA",
+                      alias: credentials.certificateAlias
+                  )
             else { return nil }
             return DnieSignedDataMessage(
                 signedData: FlutterStandardTypedData(bytes: signature),
@@ -50,7 +49,7 @@ final class DnieCard {
     /// Reading a certificate over NFC needs the CAN alone, so only opening
     /// the secure channel, as signing does, makes the card check the PIN.
     func verifyPin(_ credentials: CardCredentials) throws {
-        try open(credentials) { $0.openSecureChannelIfNotAlreadyOpened() }
+        try open(credentials) { $0.openSecureChannel() }
     }
 
     /// Says whether this is a DNIe, which needs neither CAN nor PIN.
@@ -67,18 +66,16 @@ final class DnieCard {
     /// certificate.
     private func open<Value>(
         _ credentials: CardCredentials,
-        _ body: (EsGobJmulticardCardDnieDnie) -> Value?
+        _ body: (JmulticardDnie) -> Value?
     ) throws -> Value {
         var value: Value?
         var error: NSError?
-        let connection = CustomApduConnection { [tag] in tag.transceive($0) }
-        _ = DNIeExceptionCatcher.`try`({
-            let dnie: EsGobJmulticardCardDnieDnie? = EsGobJmulticardCardDnieDnieFactory.getDnieNfc(
-                with: connection,
-                with: EsGobJmulticardCryptoBcCryptoHelper(),
-                with: CustomDnieCallbackHandler(nsString: credentials.can, with: credentials.pin)
-            )
-            value = dnie.flatMap(body)
+        _ = DNIeExceptionCatcher.`try`({ [tag] in
+            value = JmulticardDnie.open(
+                withCan: credentials.can,
+                pin: credentials.pin,
+                transceiver: { tag.transceive($0) }
+            ).flatMap(body)
         }, error: &error)
         if let error { throw NFCError(cardError: error) }
         guard let value else { throw NFCError.underAge }
@@ -87,14 +84,10 @@ final class DnieCard {
 
     /// The certificate as standard Base64 DER.
     private static func certificate(
-        of dnie: EsGobJmulticardCardDnieDnie,
+        of dnie: JmulticardDnie,
         _ credentials: CardCredentials
     ) -> String? {
-        let certificate = DNIeSwiftBridge.certificate(
-            fromDnie: dnie,
-            alias: credentials.certificateAlias
-        ) as? JavaSecurityCertCertificate
-        return certificate?.getEncoded()?.toNSData()?.base64EncodedString()
+        dnie.certificate(withAlias: credentials.certificateAlias)?.base64EncodedString()
     }
 }
 

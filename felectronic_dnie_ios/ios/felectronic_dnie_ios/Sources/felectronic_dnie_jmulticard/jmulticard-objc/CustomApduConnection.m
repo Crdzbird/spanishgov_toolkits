@@ -21,13 +21,13 @@
 
 @interface CustomApduConnection ()
 
-@property (nonatomic, copy) DNIeTransceiver transceiver;
+@property (nonatomic, copy) JmulticardTransceiver transceiver;
 
 @end
 
 @implementation CustomApduConnection
 
-- (instancetype)initWithTransceiver:(DNIeTransceiver)transceiver {
+- (instancetype)initWithTransceiver:(JmulticardTransceiver)transceiver {
   EsGobJmulticardConnectionAbstractApduConnectionIso7816_init(self);
   self.transceiver = transceiver;
   return self;

@@ -31,7 +31,7 @@ import sys
 
 JMULTICARD = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    "../../felectronic_dnie_ios/Sources/felectronic_dnie_ios/jmulticard-objc",
+    "../../felectronic_dnie_ios/Sources/felectronic_dnie_jmulticard/jmulticard-objc",
     "es/gob/jmulticard/card/dnie",
 )
 

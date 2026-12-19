@@ -8,7 +8,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/felectronic_dnie.yaml"
-      - ".github/scripts/ios_end_to_end.sh"
+      - ".github/scripts/ios_*.sh"
       - "pubspec.yaml"
       - "felectronic_dnie/**"
       - "felectronic_dnie_platform_interface/lib/**"
@@ -23,7 +23,7 @@ on:
       - master
     paths:
       - ".github/workflows/felectronic_dnie.yaml"
-      - ".github/scripts/ios_end_to_end.sh"
+      - ".github/scripts/ios_*.sh"
       - "pubspec.yaml"
       - "felectronic_dnie/**"
       - "felectronic_dnie_platform_interface/lib/**"
@@ -190,3 +190,17 @@ jobs:
         run: |
           DEVICE=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           "$GITHUB_WORKSPACE/.github/scripts/ios_end_to_end.sh" "$DEVICE"
+
+  ios-cocoapods:
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+
+      - name: Build an app that uses CocoaPods
+        run: .github/scripts/ios_cocoapods.sh .

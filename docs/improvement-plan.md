@@ -188,10 +188,13 @@ Pigeon definitions, generated code and the generated test certificates.
 
 ## What is still open
 
-`felectronic_dnie_ios` does not support Swift Package Manager, and Flutter warns
-that it will become an error. The transpiled Java code cannot be built that way.
-The Swift port in `DnieProtocol` can, and has 159 passing tests, but it has never
-talked to a card, so replacing code that works with it needs one first.
+The Swift port of the card protocol, `DnieProtocol`, has 159 passing tests but has
+never talked to a card, so the transpiled Java code stays until it has.
+
+`felectronic_dnie_ios` was listed here as unable to support Swift Package Manager
+before that port replaced the transpiled code. That was wrong, and it supports it
+now: Swift and Objective-C cannot share a target, but they can have one each.
+Against a fake card, 27 scripted conversations send the same bytes as before.
 
 ## What only a card can prove
 
