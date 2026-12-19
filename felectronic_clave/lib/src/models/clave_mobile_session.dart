@@ -26,7 +26,6 @@ class ClaveMobileSession {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
       other is ClaveMobileSession && other.token == token;
 
   @override

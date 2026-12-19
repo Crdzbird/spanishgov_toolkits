@@ -56,6 +56,8 @@ class _MemoryStorage extends ClaveTokenStorage {
 
   @override
   Future<void> saveDocument(String document) async => values['doc'] = document;
+  @override
+  Future<void> deleteDocument() async => values.remove('doc');
 }
 
 /// An AppAuth stand-in that answers with whatever the test sets up.

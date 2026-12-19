@@ -7,20 +7,20 @@ import 'package:felectronic_clave/src/models/clave_loa_level.dart';
 /// are the Spanish service's own spellings and must not be tidied.
 /// {@endtemplate}
 enum ClaveAuthMethod {
-  /// Cl@ve PIN — temporary 24-hour PIN via SMS.
+  /// Cl@ve PIN: temporary 24-hour PIN via SMS.
   ///
   /// Does not support [ClaveLoaLevel.high]; see [supportsLoa].
   clavePin('PIN24H'),
 
-  /// Cl@ve Permanente — permanent password (Social Security).
+  /// Cl@ve Permanente: permanent password (Social Security).
   clavePermanente('SEGSOC'),
 
-  /// Electronic certificate — client-side X.509 certificate (AFIRMA).
+  /// Electronic certificate: client-side X.509 certificate (AFIRMA).
   ///
   /// Always authenticates at [ClaveLoaLevel.medium]; a caller cannot lower it.
   electronicCertificate('AFIRMA'),
 
-  /// STORK — the original EU cross-border credential scheme.
+  /// STORK: the original EU cross-border credential scheme.
   ///
   /// Kept distinct from [europeanCredential]: the gateway treats `STORK` and
   /// `EIDAS` as different identity providers, and the reference client offers
@@ -30,7 +30,7 @@ enum ClaveAuthMethod {
   /// European electronic credential (eIDAS).
   europeanCredential('EIDAS'),
 
-  /// Cl@ve Movil — push notification to the Cl@ve app.
+  /// Cl@ve Movil: push notification to the Cl@ve app.
   claveMovil('CLVMOVIL');
 
   /// {@macro clave_auth_method}

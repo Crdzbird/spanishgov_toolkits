@@ -3,19 +3,16 @@ import 'package:felectronic_clave/src/models/clave_loa_level.dart';
 import 'package:flutter/foundation.dart';
 
 /// {@template clave_config}
-/// Configuration for the Cl@ve authentication service.
-///
-/// Provides the OAuth/OIDC endpoints, client credentials,
-/// and the set of authentication methods available to users.
+/// The gateway, client and options of a Cl@ve login.
 ///
 /// ```dart
+/// const realm = 'https://auth-api.redsara.es/auth/realms/...';
 /// final config = ClaveConfig(
-///   discoveryUrl: 'https://auth-api.redsara.es/auth/realms/.../.well-known/openid-configuration',
+///   discoveryUrl: '$realm/.well-known/openid-configuration',
 ///   clientId: 'my-client-id',
 ///   redirectUri: 'com.example.app://login-callback',
-///   clientSecret: 'my-client-secret',
-///   userInfoUrl: 'https://auth-api.redsara.es/auth/realms/.../protocol/openid-connect/userinfo',
-///   logoutUrl: 'https://auth-api.redsara.es/auth/realms/.../protocol/openid-connect/logout',
+///   userInfoUrl: '$realm/protocol/openid-connect/userinfo',
+///   logoutUrl: '$realm/protocol/openid-connect/logout',
 /// );
 /// ```
 /// {@endtemplate}
@@ -41,10 +38,19 @@ class ClaveConfig {
     this.preferEphemeralSession = true,
     this.promptLogin = true,
     this.allowInsecureConnections = false,
+    this.authorizationUrl,
+    this.tokenUrl,
   });
 
   /// OpenID Connect discovery endpoint URL.
   final String discoveryUrl;
+
+  /// Authorization endpoint. With [tokenUrl], saves fetching [discoveryUrl]
+  /// on every login and refresh.
+  final String? authorizationUrl;
+
+  /// Token endpoint; see [authorizationUrl].
+  final String? tokenUrl;
 
   /// OAuth 2.0 client identifier.
   final String clientId;
@@ -52,17 +58,9 @@ class ClaveConfig {
   /// OAuth 2.0 redirect URI (must match native app configuration).
   final String redirectUri;
 
-  /// OAuth 2.0 client secret, when the client is registered as confidential.
+  /// OAuth 2.0 client secret, if the gateway registered the client with one.
   ///
-  /// Leave this null for a public client. A mobile app cannot keep a secret —
-  /// anyone can extract it from the distributed binary — so RFC 8252 says a
-  /// native app should be registered as a public client and rely on PKCE,
-  /// which `flutter_appauth` performs automatically.
-  ///
-  /// It stays configurable because some Cl@ve deployments register their
-  /// clients as confidential and reject a request without it. If yours does,
-  /// know that the secret is not actually secret, and that the security of the
-  /// flow rests on PKCE and the redirect URI rather than on it.
+  /// Anyone can extract it from an app. PKCE is what protects the login.
   final String? clientSecret;
 
   /// UserInfo endpoint for token validation.
@@ -77,54 +75,29 @@ class ClaveConfig {
   /// Authentication methods available to the user.
   final List<ClaveAuthMethod> enabledMethods;
 
-  /// Cl@ve Movil notification creation endpoint.
-  ///
-  /// Required only if [ClaveAuthMethod.claveMovil] is enabled.
+  /// Cl@ve Movil notification creation endpoint, if that method is enabled.
   final String? claveMobileCreateUrl;
 
-  /// Cl@ve Movil token validation endpoint.
-  ///
-  /// Required only if [ClaveAuthMethod.claveMovil] is enabled.
+  /// Cl@ve Movil token validation endpoint, if that method is enabled.
   final String? claveMobileValidateUrl;
 
-  /// Whether the login browser runs as an ephemeral session.
+  /// Whether the login browser starts without Safari's cookies, on iOS.
   ///
-  /// Maps to `ExternalUserAgent.ephemeralAsWebAuthenticationSession`.
-  ///
-  /// On iOS this is what makes the flow a genuine *web authentication*
-  /// session: `ASWebAuthenticationSession` starts with no access to Safari's
-  /// cookies, so the government gateway cannot see — or leave behind — a
-  /// browser session belonging to the rest of the device. It also suppresses
-  /// the system consent prompt that otherwise appears before the browser
-  /// opens.
-  ///
-  /// Defaults to true, matching the reference client. Turning it off means an
-  /// existing Cl@ve session in Safari is reused, which is convenient and is
-  /// also how one user's session can be handed to whoever next opens the app.
+  /// Otherwise whoever opens the app can reuse a Cl@ve session open in Safari.
   final bool preferEphemeralSession;
 
-  /// Whether to force re-authentication by sending `prompt=login`.
+  /// Whether to always ask the user to authenticate, with `prompt=login`.
   ///
-  /// Without it the gateway may answer from an existing session and return a
-  /// token without the user proving anything. That matters most when raising
-  /// the level of assurance, where the whole point is to make the user
-  /// authenticate again more strongly.
-  ///
-  /// Defaults to true, matching the reference client.
+  /// Otherwise the gateway may answer from a session it already has.
   final bool promptLogin;
 
   /// Whether to permit plain HTTP and untrusted certificates.
   ///
-  /// **Never enable this in a shipped build.** It disables transport security
-  /// for the authentication exchange, which is the one exchange in this
-  /// package that carries credentials. It exists because government test and
-  /// development gateways are reachable only over self-signed TLS.
-  ///
-  /// Defaults to false.
+  /// **Never enable this in a shipped build.** It is for test gateways with
+  /// self-signed certificates.
   final bool allowInsecureConnections;
 
-  /// Extracts the OAuth issuer URL from [discoveryUrl] by stripping
-  /// the `.well-known/openid-configuration` suffix.
+  /// The OAuth issuer, which [discoveryUrl] is under.
   String get issuerUrl =>
       discoveryUrl.replaceAll('/.well-known/openid-configuration', '');
 }
