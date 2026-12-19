@@ -1,0 +1,58 @@
+name: platforms
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/platforms.yaml"
+      - "pubspec.yaml"
+      - "**/*.dart"
+      - "*/pubspec.yaml"
+  push:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/platforms.yaml"
+      - "pubspec.yaml"
+      - "**/*.dart"
+      - "*/pubspec.yaml"
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+
+      - run: flutter pub get
+
+      - name: Test felectronic_x509 in Chrome
+        working-directory: felectronic_x509
+        run: dart test -p chrome
+
+      - name: Test felectronic_triphase in Chrome
+        working-directory: felectronic_triphase
+        run: dart test -p chrome
+
+      - name: Test felectronic_clave in Chrome
+        working-directory: felectronic_clave
+        run: flutter test --platform chrome
+
+      - name: Test the DNIe interface in Chrome
+        working-directory: felectronic_dnie_platform_interface
+        run: flutter test --platform chrome
+
+      - name: Test the certificates interface in Chrome
+        working-directory: felectronic_certificates_platform_interface
+        run: flutter test --platform chrome
+
+      - name: Build the example for the web
+        working-directory: felectronic_dnie/example
+        run: flutter build web

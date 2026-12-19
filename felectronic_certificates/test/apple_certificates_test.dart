@@ -23,10 +23,10 @@ void main() {
   Uint8List p12(int seed) => Uint8List.fromList([0x30, 0x82, seed]);
 
   group('platform guard', () {
-    test('iOS and macOS are supported', () {
+    test('iOS is supported, and macOS has no implementation', () {
       expect(AppleCertificates.isSupported, isTrue);
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      expect(AppleCertificates.isSupported, isTrue);
+      expect(AppleCertificates.isSupported, isFalse);
     });
 
     test('Android is refused before anything is imported', () async {

@@ -15,9 +15,9 @@
   from `material_ui`, since Flutter deprecated `package:flutter/material.dart`
   after 3.47.
 - `AppleCertificates.isSupported`, and the certificate picker's empty-list
-  message, read `defaultTargetPlatform` instead of `dart:io`'s `Platform`. The
-  answer on a device is the same, but it is false on the web rather than an
-  exception, and tests can set the platform instead of inheriting the host's.
+  message, read `defaultTargetPlatform` instead of `dart:io`'s `Platform`. It is
+  false on the web rather than an exception, and on macOS, which has no
+  implementation. Tests can set the platform.
 - `CertificateSession.sign` and `signWithDefaultCertificate` accept an optional
   `format`, producing CAdES, PAdES or XAdES signatures through the @firma
   service. Without one, behavior is unchanged: a bare PKCS#1 signature computed

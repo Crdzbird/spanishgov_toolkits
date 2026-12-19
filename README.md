@@ -29,12 +29,23 @@ These are implementation details of the federated plugins above. You do not need
 
 ## Platform Support
 
-| Package | Android | iOS | Pure Dart |
-|---------|:-------:|:---:|:---------:|
-| `felectronic_dnie` | API 28+ | iOS 15+ | |
-| `felectronic_clave` | API 24+ | iOS 15+ | |
-| `felectronic_certificates` | API 24+ | iOS 13+ | |
-| `felectronic_x509` | | | All platforms |
+| Package | Android | iOS | macOS | Web, Windows, Linux |
+|---------|:-------:|:---:|:-----:|:-------------------:|
+| `felectronic_dnie` | API 24+ | iOS 15+ | | |
+| `felectronic_certificates` | API 24+ | iOS 13+ | | |
+| `felectronic_clave` | API 24+ | iOS 15+ | macOS 12+ | Cl@ve Movil and tokens |
+| `felectronic_x509` | Yes | Yes | Yes | Yes |
+| `felectronic_triphase` | Yes | Yes | Yes | Yes |
+
+Every package compiles everywhere, so an app for several platforms can depend on
+them all. Where there is no support:
+
+- `checkNfcAvailability` reports no NFC, and the other DNIe operations throw
+  `DnieUnsupportedError`. Reading a DNIe needs NFC.
+- Certificate operations throw a `CertificateError`.
+- `ClaveRepository.login` throws a `ClaveError`, unless you give it a
+  `FlutterAppAuth` of your own. Cl@ve Movil needs no browser login, so it works,
+  but on the web the gateway has to allow your site with CORS.
 
 `felectronic_dnie` 3.0 and `felectronic_certificates_android` 1.1 require Flutter
 3.44 or newer, because their Android plugins use built-in Kotlin, and so does

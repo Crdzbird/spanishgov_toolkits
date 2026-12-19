@@ -25,6 +25,7 @@ export 'package:felectronic_dnie_platform_interface/felectronic_dnie_platform_in
         FelectronicDnieHostApi,
         FelectronicDniePlatform,
         MethodChannelFelectronicDnie,
+        UnsupportedFelectronicDnie,
         X509PublicKeyUtil;
 
 export 'src/dnie_cades_operations.dart';

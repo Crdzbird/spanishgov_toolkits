@@ -32,7 +32,7 @@ correctness comes first.
 | 5 | Cl@ve | Lost sessions, polling, repeated discovery | Done |
 | 6 | Three-phase signing | Silent failures, speed, the second Kotlin implementation | Done |
 | 7 | iOS size | One copy of the runtime | Done, with phase 3 |
-| 8 | Web and desktop | Which packages can run there, and making them do it | Planned |
+| 8 | Web and desktop | Which packages can run there, and making them do it | Done |
 | 9 | Benchmark | Against the published versions and other libraries | Planned |
 
 ### 1. DNIe correctness
@@ -144,9 +144,17 @@ test here would show, so it waits for the native Swift port to replace it.
 
 ### 8. Web and desktop
 
-`felectronic_x509` and `felectronic_triphase` already compile for the web.
-`felectronic_clave` needs its one `dart:io` import removed. Reading a DNIe
-needs NFC, so it stays on Android and iOS.
+| | Before | After |
+|---|---|---|
+| Compiles for the web | X.509 and three-phase | Every package |
+| Tests run in a browser | None | 332, in CI |
+| DNIe operation without NFC support | "Unable to establish connection on channel" | `DnieUnsupportedError` |
+| Cl@ve login without a browser plugin | `MissingPluginException` | A `ClaveError` that says what to do |
+| `AppleCertificates.isSupported` on macOS | `true`, and then nothing worked | `false` |
+
+Device certificates on macOS are not done. They would use the user's own
+keychain, and testing that needs a signed app with a keychain entitlement.
+Shipping code that handles private keys untested is worse than not having it.
 
 ### 9. Benchmark
 

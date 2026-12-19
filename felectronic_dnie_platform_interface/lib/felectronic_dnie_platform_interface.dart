@@ -22,3 +22,4 @@ export 'src/models/nfc_status.dart';
 export 'src/models/nfc_status_type.dart';
 export 'src/models/personal_data.dart';
 export 'src/models/signed_data.dart';
+export 'src/unsupported_felectronic_dnie.dart';

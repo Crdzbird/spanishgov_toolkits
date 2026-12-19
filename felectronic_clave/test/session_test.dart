@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:felectronic_clave/felectronic_clave.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -27,6 +28,13 @@ class _AppAuth extends Fake implements FlutterAppAuth {
     requests.add(request);
     return onLogin!;
   }
+}
+
+class _MissingAppAuth extends Fake implements FlutterAppAuth {
+  @override
+  Future<AuthorizationTokenResponse> authorizeAndExchangeCode(
+    AuthorizationTokenRequest request,
+  ) async => throw MissingPluginException('no implementation');
 }
 
 void main() {
@@ -142,6 +150,17 @@ void main() {
       expect(stored['refresh_token'], isNull);
       expect(result.expiresAt, result.expiresAt);
       expect(result.isTokenExpired, isFalse);
+    });
+
+    test('a platform without AppAuth gives a ClaveError', () {
+      expect(
+        ClaveRepository(
+          testConfig,
+          appAuth: _MissingAppAuth(),
+          storage: MemoryStorage(stored),
+        ).login(method: ClaveAuthMethod.clavePin),
+        throwsA(isA<ClaveUnknownError>()),
+      );
     });
 
     test('known endpoints save the discovery document', () async {
