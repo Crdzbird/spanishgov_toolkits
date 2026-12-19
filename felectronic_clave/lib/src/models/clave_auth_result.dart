@@ -10,6 +10,7 @@ class ClaveAuthResult {
     required this.accessToken,
     this.refreshToken,
     this.expiresIn,
+    this.issuedAt,
   });
 
   /// The OAuth access token.
@@ -21,12 +22,14 @@ class ClaveAuthResult {
   /// Token expiry in seconds from issuance.
   final int? expiresIn;
 
+  /// When this device received the token, which [expiresIn] counts from.
+  final DateTime? issuedAt;
+
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
       other is ClaveAuthResult &&
-          other.accessToken == accessToken &&
-          other.refreshToken == refreshToken;
+      other.accessToken == accessToken &&
+      other.refreshToken == refreshToken;
 
   @override
   int get hashCode => Object.hash(accessToken, refreshToken);

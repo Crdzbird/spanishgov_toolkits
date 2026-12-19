@@ -135,21 +135,37 @@ Note: `ClaveAuthMethod.electronicCertificate` always uses `ClaveLoaLevel.medium`
 Tokens are persisted in encrypted secure storage automatically after login.
 
 ```dart
-// Get stored token
-final token = await repo.getStoredToken();
+// A token to send with a request. Only refreshed if it is about to expire.
+final token = await repo.getValidToken();
+if (token == null) print('Signed out');
 
-// Refresh token
-final newToken = await repo.refreshToken();
-
-// Validate token against the userInfo endpoint
+// Validate it against the userInfo endpoint
 final claims = await repo.validateToken();
-if (claims.isEmpty) print('Token is invalid');
+if (claims.isEmpty) print('The session has ended');
 
-// Extract NIF from a JWT token
+// Extract the NIF from a JWT token
 final nif = repo.getNifFromToken(token!);
 
 // Logout and clear tokens
 await repo.logout();
+```
+
+`getStoredToken` returns the stored token even if it has expired, and
+`refreshToken` always asks for a new one. Calls to it that overlap share one
+request.
+
+### Faster Login and Refresh
+
+With only `discoveryUrl`, every login and every refresh first fetches the
+discovery document. Name the two endpoints it contains to save that request:
+
+```dart
+final config = ClaveConfig(
+  discoveryUrl: '$realm/.well-known/openid-configuration',
+  authorizationUrl: '$realm/protocol/openid-connect/auth',
+  tokenUrl: '$realm/protocol/openid-connect/token',
+  // ...
+);
 ```
 
 ### LOA Elevation
@@ -216,6 +232,9 @@ The poller accepts optional parameters:
 - `initialDelay` -- wait before first poll (default: 20 seconds)
 - `interval` -- time between polls (default: 5 seconds)
 - `timeout` -- maximum polling duration (default: 5 minutes)
+
+Losing the connection does not stop it. Cancelling the subscription does, at
+once.
 
 ## Document Validation
 
@@ -289,6 +308,7 @@ not two names for one.
 | `accessToken` | `String` | OAuth access token |
 | `refreshToken` | `String?` | OAuth refresh token |
 | `expiresIn` | `int?` | Token expiry in seconds |
+| `issuedAt` | `DateTime?` | When it was received |
 
 Extensions (`ClaveAuthResultX`): `hasRefreshToken`, `expiresAt`, `isTokenExpired`.
 
@@ -335,12 +355,11 @@ Three distinctions matter, and each was wrong in an earlier revision:
   not a cause. Only `FlutterAppAuthUserCancelledException` means the user
   cancelled; a wrong client secret or an unreachable IDP no longer masquerades
   as one.
-- **Unreachable vs rejected.** A refresh that fails because the network is down
-  leaves the session intact — only a refusal from the server clears it. The
-  same holds for `validateToken`, where a 503 from userInfo used to log the
-  user out just as a 401 did.
+- **Unreachable vs rejected.** Only a spent refresh token ends the session. A
+  refresh that fails for any other reason throws, and leaves the session as it
+  was. The same holds for `validateToken` and a 503 from userInfo.
 - **Logged out locally, regardless.** `logout()` clears the device's tokens
-  even when the server cannot be told.
+  first, and then tells the server if it can.
 
 ```dart
 try {

@@ -30,9 +30,10 @@ final class ClaveSessionActions {
     );
   }
 
-  Future<DemoStatus> storedToken() async {
-    final token = await _clave.getStoredToken();
-    if (token == null) return const DemoStatus('No token stored');
+  Future<DemoStatus> validToken() async {
+    final token = await _clave.getValidToken();
+    _signedIn.value = token != null;
+    if (token == null) return const DemoStatus('Signed out');
     final claims = JwtParser.parsePayload(token) ?? const {};
     return DemoStatus(
       token.tokenPreview,

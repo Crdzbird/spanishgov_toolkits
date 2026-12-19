@@ -30,6 +30,20 @@ abstract final class JwtParser {
   /// Returns an empty string if the claim is not present.
   static String getNif(String token) {
     final payload = parsePayload(token);
-    return (payload?['preferred_username'] as String?) ?? '';
+    final name = payload?['preferred_username'];
+    return name is String ? name : '';
+  }
+
+  /// Whether [token] says it is still valid for longer than [margin].
+  ///
+  /// `false` if it does not say, as when it is not a JWT.
+  static bool isFresh(
+    String token, {
+    Duration margin = const Duration(seconds: 30),
+  }) {
+    final expiry = parsePayload(token)?['exp'];
+    if (expiry is! num) return false;
+    final end = DateTime.fromMillisecondsSinceEpoch(expiry.toInt() * 1000);
+    return end.isAfter(DateTime.now().add(margin));
   }
 }

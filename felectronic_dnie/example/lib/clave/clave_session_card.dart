@@ -38,7 +38,7 @@ final class ClaveSessionCard extends StatelessWidget {
         icon: Icons.key,
         label: 'Show the stored token',
         working: 'Reading the token',
-        action: actions.storedToken,
+        action: actions.validToken,
       ),
       ActionButton(
         controller: controller,

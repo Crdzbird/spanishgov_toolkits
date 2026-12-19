@@ -29,7 +29,7 @@ correctness comes first.
 | 2 | Toolchain and CI | Dependencies, native SDK levels, native tests in CI | Done |
 | 3 | Certificates | Signing with the wrong key, a password on screen, false import results | Done |
 | 4 | X.509 | Dropped extensions, accents, quadratic integers | Done |
-| 5 | Cl@ve | Lost sessions, polling, repeated discovery | Planned |
+| 5 | Cl@ve | Lost sessions, polling, repeated discovery | Done |
 | 6 | Three-phase signing | Silent failures, memory, the second Kotlin implementation | Planned |
 | 7 | iOS size | One copy of the runtime | Done, with phase 3 |
 | 8 | Web and desktop | Which packages can run there, and making them do it | Planned |
@@ -95,10 +95,16 @@ ones, nothing but `FormatException` is thrown.
 
 ### 5. Cl@ve
 
-Keep the refresh token the server rotates, refresh once when several calls ask
-at the same time, and log out only when the server says the session is over.
-Keep polling through a dropped connection. Reuse the discovery document.
-Split the 487-line repository.
+| Before | After |
+|---|---|
+| A rotated refresh token was dropped, and two refreshes at once logged the user out | It is stored, and they share one request |
+| Any refusal to refresh logged the user out, even a temporary one | Only a spent refresh token does |
+| A login without a refresh token kept the last user's | It replaces the whole session |
+| `logout` waited up to 30 seconds for the server before forgetting the tokens | It forgets them first |
+| A lost connection ended Cl@ve Movil polling | It goes on until the timeout |
+| `validateToken` always refreshed: two requests | One, while the token is fresh |
+| Login and refresh fetched the discovery document each time | Not if the configuration names the endpoints |
+| One 487 line repository | 45 files, none over 106 lines |
 
 ### 6. Three-phase signing
 

@@ -19,8 +19,6 @@ class ClaveTokenStorage {
   static const _backupRefreshKey = 'felectronic_clave_backup_refresh';
   static const _documentKey = 'felectronic_clave_document';
 
-  // --- Access Token ---
-
   /// Saves the [accessToken] to secure storage.
   Future<void> saveAccessToken(String accessToken) =>
       _storage.write(key: _accessTokenKey, value: accessToken);
@@ -30,8 +28,6 @@ class ClaveTokenStorage {
 
   /// Deletes the stored access token.
   Future<void> deleteAccessToken() => _storage.delete(key: _accessTokenKey);
-
-  // --- Refresh Token ---
 
   /// Saves the [refreshToken] to secure storage.
   Future<void> saveRefreshToken(String refreshToken) =>
@@ -43,61 +39,35 @@ class ClaveTokenStorage {
   /// Deletes the stored refresh token.
   Future<void> deleteRefreshToken() => _storage.delete(key: _refreshTokenKey);
 
-  // --- Backup Tokens (for LOA elevation) ---
-
   /// Backs up the current tokens before attempting a higher LOA login.
   ///
-  /// Any previous backup is discarded first. Without that, elevating from a
-  /// logged-out state would leave an older session's backup in place, and a
-  /// later failed elevation would restore it.
+  /// Replaces any previous backup, even when there are no tokens to back up.
   Future<void> backupTokens() async {
-    await clearBackup();
-    final results = await Future.wait([getAccessToken(), getRefreshToken()]);
-    final access = results[0];
-    final refresh = results[1];
-    final writes = <Future<void>>[];
-    if (access != null) {
-      writes.add(_storage.write(key: _backupAccessKey, value: access));
-    }
-    if (refresh != null) {
-      writes.add(_storage.write(key: _backupRefreshKey, value: refresh));
-    }
-    await Future.wait(writes);
+    final (access, refresh) = await (getAccessToken(), getRefreshToken()).wait;
+    await [
+      _put(_backupAccessKey, access),
+      _put(_backupRefreshKey, refresh),
+    ].wait;
   }
 
-  /// Restores tokens from backup (after a failed LOA elevation).
+  /// Restores the tokens from the backup, and discards it.
   ///
-  /// A slot with no backup is deleted rather than left alone, so a failed
-  /// elevation from a logged-out state ends logged out instead of keeping
-  /// whatever the failed attempt managed to write.
+  /// A token that was not backed up is deleted, so that a failed elevation
+  /// from a logged-out state ends logged out.
   Future<void> restoreBackup() async {
-    final result = await Future.wait<String?>([
+    final (access, refresh) = await (
       _storage.read(key: _backupAccessKey),
       _storage.read(key: _backupRefreshKey),
-    ]);
-    await Future.wait([
-      if (result[0] != null)
-        saveAccessToken(result[0]!)
-      else
-        deleteAccessToken(),
-      if (result[1] != null)
-        saveRefreshToken(result[1]!)
-      else
-        deleteRefreshToken(),
-    ]);
+    ).wait;
+    await [_put(_accessTokenKey, access), _put(_refreshTokenKey, refresh)].wait;
     await clearBackup();
   }
 
   /// Discards any stored backup.
-  ///
-  /// Call this once an elevation has succeeded: the backup describes a session
-  /// that has been replaced, and keeping it lets a later failure resurrect it.
-  Future<void> clearBackup() => Future.wait([
+  Future<void> clearBackup() => [
     _storage.delete(key: _backupAccessKey),
     _storage.delete(key: _backupRefreshKey),
-  ]);
-
-  // --- Document (for Cl@ve Movil) ---
+  ].wait;
 
   /// Saves the user's document identifier for Cl@ve Movil polling.
   Future<void> saveDocument(String document) =>
@@ -106,13 +76,18 @@ class ClaveTokenStorage {
   /// Reads the stored document identifier.
   Future<String?> getDocument() => _storage.read(key: _documentKey);
 
-  // --- Clear All ---
+  /// Deletes the stored document identifier.
+  Future<void> deleteDocument() => _storage.delete(key: _documentKey);
 
   /// Deletes all tokens and cached data.
-  Future<void> clearAll() => Future.wait([
+  Future<void> clearAll() => [
     deleteAccessToken(),
     deleteRefreshToken(),
     clearBackup(),
-    _storage.delete(key: _documentKey),
-  ]);
+    deleteDocument(),
+  ].wait;
+
+  Future<void> _put(String key, String? value) => value == null
+      ? _storage.delete(key: key)
+      : _storage.write(key: key, value: value);
 }
